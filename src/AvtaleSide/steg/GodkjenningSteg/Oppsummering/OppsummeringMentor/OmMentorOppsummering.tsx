@@ -13,12 +13,9 @@ import Stegoppsummering from '../Stegoppsummering/Stegoppsummering';
 import { storForbokstav } from '@/utils/stringUtils';
 import TimeloennHjelpetekst from '@/AvtaleSide/steg/BeregningTilskudd/TimeloennHjelpetekst';
 import { formaterPenger } from '@/utils';
+import { formaterTimer } from '@/utils/datoUtils';
 
 const cls = BEMHelper('mentorOppsummering');
-
-const verdi = (tall?: number) => {
-    return tall === null || tall === undefined ? '' : tall.toString();
-};
 
 interface Props extends Mentorinfo {
     versjonInnhold: VersjonInnhold;
@@ -32,103 +29,101 @@ const OmMentorOppsummering = (props: Props) => {
 
     return (
         <Stegoppsummering ikon={<MentorIkon />} tittel="Om mentoren">
+            <AvtaleinfoFeltSjekk
+                navnFelter={[
+                    { felt: 'fornavn', verdi: props.mentorFornavn },
+                    { felt: 'etternavn', verdi: props.mentorEtternavn },
+                ]}
+                tilleggFelter={
+                    rolle === 'DELTAKER'
+                        ? [
+                              {
+                                  felt: 'telefon',
+                                  verdi: props.mentorTlf,
+                              },
+                          ]
+                        : [
+                              {
+                                  felt: 'fødselsnummer',
+                                  verdi: avtale.mentorFnr,
+                              },
+                              {
+                                  felt: 'telefon',
+                                  verdi: props.mentorTlf,
+                              },
+                          ]
+                }
+                borderFarge={'farge-lyslilla'}
+                overskrift={'Mentor'}
+                skjulHvaMangler={false}
+            />
             <div>
-                <AvtaleinfoFeltSjekk
-                    navnFelter={[
-                        { felt: 'fornavn', verdi: props.mentorFornavn },
-                        { felt: 'etternavn', verdi: props.mentorEtternavn },
-                    ]}
-                    tilleggFelter={
-                        rolle === 'DELTAKER'
-                            ? [
-                                  {
-                                      felt: 'telefon',
-                                      verdi: props.mentorTlf,
-                                  },
-                              ]
-                            : [
-                                  {
-                                      felt: 'fødselsnummer',
-                                      verdi: avtale.mentorFnr,
-                                  },
-                                  {
-                                      felt: 'telefon',
-                                      verdi: props.mentorTlf,
-                                  },
-                              ]
-                    }
-                    borderFarge={'farge-lyslilla'}
-                    overskrift={'Mentor'}
-                    skjulHvaMangler={false}
-                />
                 <div>
+                    <Label>Arbeidsoppgaver</Label>
+                    <SjekkOmVerdiEksisterer ariaLabel={'Arbeidsoppgaver'} verdi={props.mentorOppgaver} />
+                </div>
+                <VerticalSpacer rem={1} />
+                <div>
+                    <Label>Antall timer med mentor per {periodeType}</Label>
+                    <SjekkOmVerdiEksisterer
+                        ariaLabel={`Antall timer med mentor per ${periodeType}`}
+                        verdi={props.mentorAntallTimer ? formaterTimer(props.mentorAntallTimer) : undefined}
+                    />
+                </div>
+                <VerticalSpacer rem={1} />
+                {versjonInnhold === 'OPPRINNELIG' && rolle !== 'DELTAKER' && (
                     <div>
-                        <Label>Arbeidsoppgaver</Label>
-                        <SjekkOmVerdiEksisterer ariaLabel={'Arbeidsoppgaver'} verdi={props.mentorOppgaver} />
-                    </div>
-                    <VerticalSpacer rem={1} />
-                    <div>
-                        <Label>Antall timer med mentor per {periodeType}</Label>
+                        <Label className={cls.element('label')}>
+                            Timelønn inkl. Feriepenger, arbeidsgiveravgift og obligatorisk tjenestepensjon
+                        </Label>
                         <SjekkOmVerdiEksisterer
-                            ariaLabel={`Antall timer med mentor per ${periodeType}`}
-                            verdi={verdi(props.mentorAntallTimer)}
+                            ariaLabel={
+                                'Kroner beløp for timelønn inkludert Feriepenger, arbeidsgiveravgift og obligatorisk tjenestepensjon'
+                            }
+                            verdi={formaterPenger(props.mentorTimelonn)}
                         />
                     </div>
-                    <VerticalSpacer rem={1} />
-                    {versjonInnhold === 'OPPRINNELIG' && rolle !== 'DELTAKER' && (
-                        <div>
-                            <Label className={cls.element('label')}>
-                                Timelønn inkl. Feriepenger, arbeidsgiveravgift og obligatorisk tjenestepensjon
-                            </Label>
-                            <SjekkOmVerdiEksisterer
-                                ariaLabel={
-                                    'Kroner beløp for timelønn inkludert Feriepenger, arbeidsgiveravgift og obligatorisk tjenestepensjon'
-                                }
-                                verdi={formaterPenger(props.mentorTimelonn)}
-                            />
-                        </div>
-                    )}
-                    {versjonInnhold === 'MENTOR_BEREGNING' && rolle !== 'DELTAKER' && (
-                        <>
-                            <VerticalSpacer rem={1} />
-                            <HGrid columns={{ xs: 1, sm: 2, md: 3 }} gap="space-16">
+                )}
+                {versjonInnhold === 'MENTOR_BEREGNING' && rolle !== 'DELTAKER' && (
+                    <>
+                        <VerticalSpacer rem={1} />
+                        <HGrid columns={{ xs: 1, sm: 2, md: 3 }} gap="space-16">
+                            <div>
+                                <Label>{storForbokstav(props.mentorValgtLonnstype || 'Årslønn')}</Label>
+                                <SjekkOmVerdiEksisterer
+                                    ariaLabel={'Mentors valgte lønn'}
+                                    verdi={formaterPenger(props.mentorValgtLonnstypeBelop)}
+                                />
+                            </div>
+                            {props.mentorValgtLonnstype !== 'TIMELØNN' && (
                                 <div>
-                                    <Label>{storForbokstav(props.mentorValgtLonnstype || 'Årslønn')}</Label>
+                                    <Label>Stillingsprosent</Label>
                                     <SjekkOmVerdiEksisterer
-                                        ariaLabel={'Mentors valgte lønn'}
-                                        verdi={verdi(props.mentorValgtLonnstypeBelop)}
+                                        ariaLabel={'Mentors stillingsprosent'}
+                                        verdi={props.stillingprosent ? `${props.stillingprosent}\u00A0%` : undefined}
                                     />
                                 </div>
-                                {props.mentorValgtLonnstype !== 'TIMELØNN' && (
-                                    <div>
-                                        <Label>Stillingsprosent</Label>
-                                        <SjekkOmVerdiEksisterer
-                                            ariaLabel={'Mentors stillingsprosent'}
-                                            verdi={verdi(props.stillingprosent) + '\u00A0%'}
-                                        />
-                                    </div>
-                                )}
-                            </HGrid>
-                            <VerticalSpacer rem={1} />
-                            <div>
-                                <ReadMore header={'Slik beregnes timelønn'} size={'small'}>
-                                    <TimeloennHjelpetekst />
-                                </ReadMore>
-                            </div>
-                        </>
-                    )}
-                    <VerticalSpacer rem={2} />
-                    <ExpansionCard aria-label="Les mer om taushetsplikten til mentor" size="small">
-                        <ExpansionCard.Header>
-                            <Heading level="2" size="small">
-                                Les mer om taushetsplikten til mentor
-                            </Heading>
-                        </ExpansionCard.Header>
-                        <ExpansionCard.Content>
-                            <TaushetserklæringTekst />
-                        </ExpansionCard.Content>
-                    </ExpansionCard>
-                </div>
+                            )}
+                        </HGrid>
+                        <VerticalSpacer rem={1} />
+                        <div>
+                            <ReadMore header={'Slik beregnes timelønn'} size={'small'}>
+                                <TimeloennHjelpetekst />
+                            </ReadMore>
+                        </div>
+                    </>
+                )}
+                <VerticalSpacer rem={2} />
+                <ExpansionCard aria-label="Les mer om taushetsplikten til mentor" size="small">
+                    <ExpansionCard.Header>
+                        <Heading level="2" size="small">
+                            Les mer om taushetsplikten til mentor
+                        </Heading>
+                    </ExpansionCard.Header>
+                    <ExpansionCard.Content>
+                        <TaushetserklæringTekst />
+                    </ExpansionCard.Content>
+                </ExpansionCard>
             </div>
         </Stegoppsummering>
     );
