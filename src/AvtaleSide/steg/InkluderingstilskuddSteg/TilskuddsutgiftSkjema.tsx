@@ -74,8 +74,10 @@ const lagSkjema = (
                 return;
             }
 
-            const start = parse(data.startdato, 'yyyy-MM-dd', new Date());
-            const slutt = parse(data.sluttdato, 'yyyy-MM-dd', new Date());
+            const parsedStart = parse(data.startdato, 'yyyy-MM-dd', new Date());
+            const parsedSlutt = parse(data.sluttdato, 'yyyy-MM-dd', new Date());
+            const start = Number.isNaN(parsedStart.getTime()) ? undefined : parsedStart;
+            const slutt = Number.isNaN(parsedSlutt.getTime()) ? undefined : parsedSlutt;
 
             if (data.startdato && !start) {
                 ctx.addIssue({
