@@ -3,6 +3,7 @@ import { Button, Heading, InfoCard, Modal, VStack } from '@navikt/ds-react';
 import { useState } from 'react';
 import TilskuddsutgiftSkjema from './TilskuddsutgiftSkjema';
 import { ExclamationmarkTriangleIcon } from '@navikt/aksel-icons';
+import { useFeatureToggles } from '@/FeatureToggles';
 
 type Props = {
     setIRedigeringsmodus: (iModus: boolean) => void;
@@ -22,7 +23,6 @@ type Props = {
 };
 
 const OpprettEnTilskuddsutgift = (props: Props) => {
-    const [leggertilTilskuddsutgift, setLeggertilTilskuddsutgift] = useState(false);
     const {
         iRegideringsmodus,
         setIRedigeringsmodus,
@@ -33,17 +33,22 @@ const OpprettEnTilskuddsutgift = (props: Props) => {
         avtaleSluttDato,
     } = props;
 
+    const { inkluderingstilskuddAvtale } = useFeatureToggles();
+    const [leggertilTilskuddsutgift, setLeggertilTilskuddsutgift] = useState(false);
+
     const lukkModal = () => {
         setLeggertilTilskuddsutgift(false);
         setIRedigeringsmodus(false);
     };
+
+    const manglerAvtaleStartOgSlutt = inkluderingstilskuddAvtale ? !avtaleStartDato || !avtaleSluttDato : false;
 
     return (
         <VStack gap="space-32" align="start">
             <Heading level="2" size="medium">
                 Legg til utgift
             </Heading>
-            {(!avtaleStartDato || !avtaleSluttDato) && (
+            {manglerAvtaleStartOgSlutt && (
                 <InfoCard data-color="warning">
                     <InfoCard.Message icon={<ExclamationmarkTriangleIcon aria-hidden />}>
                         Du må fylle ut startdato og sluttdato for avtalen før du kan legge til utgifter
@@ -53,7 +58,7 @@ const OpprettEnTilskuddsutgift = (props: Props) => {
             <Button
                 type="button"
                 variant="secondary"
-                disabled={iRegideringsmodus || !avtaleStartDato || !avtaleSluttDato}
+                disabled={iRegideringsmodus || manglerAvtaleStartOgSlutt}
                 onClick={() => {
                     setIRedigeringsmodus(true);
                     setLeggertilTilskuddsutgift(true);
