@@ -1,7 +1,8 @@
 import { InkluderingstilskuddsutgiftType } from '@/types/avtale';
-import { Button, Heading, Modal, VStack } from '@navikt/ds-react';
-import { FunctionComponent, useState } from 'react';
+import { Button, Heading, InfoCard, Modal, VStack } from '@navikt/ds-react';
+import { useState } from 'react';
 import TilskuddsutgiftSkjema from './TilskuddsutgiftSkjema';
+import { ExclamationmarkTriangleIcon } from '@navikt/aksel-icons';
 
 type Props = {
     setIRedigeringsmodus: (iModus: boolean) => void;
@@ -42,6 +43,13 @@ const OpprettEnTilskuddsutgift = (props: Props) => {
             <Heading level="2" size="medium">
                 Legg til utgift
             </Heading>
+            {(!avtaleStartDato || !avtaleSluttDato) && (
+                <InfoCard data-color="warning">
+                    <InfoCard.Message icon={<ExclamationmarkTriangleIcon aria-hidden />}>
+                        Du må fylle ut startdato og sluttdato for avtalen før du kan legge til utgifter
+                    </InfoCard.Message>
+                </InfoCard>
+            )}
             <Button
                 type="button"
                 variant="secondary"
