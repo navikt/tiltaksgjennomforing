@@ -76,7 +76,7 @@ jobs:
       - name: Sjekk ut kode
         uses: actions/checkout@v7
       - name: Deploy til dev-gcp intern
-        uses: nais/deploy/actions/deploy@v2
+        uses: nais/deploy/actions/deploy@v3
         env:
           CLUSTER: dev-gcp
           RESOURCE: nais/nais-gcp-intern.yaml
@@ -94,7 +94,7 @@ jobs:
       - name: Sjekk ut kode
         uses: actions/checkout@v7
       - name: Deploy til dev-gcp ekstern
-        uses: nais/deploy/actions/deploy@v2
+        uses: nais/deploy/actions/deploy@v3
         env:
           CLUSTER: dev-gcp
           RESOURCE: nais/nais-gcp-ekstern.yaml
@@ -112,7 +112,7 @@ jobs:
       - name: Sjekk ut kode
         uses: actions/checkout@v7
       - name: Deploy til dev-gcp
-        uses: nais/deploy/actions/deploy@v2
+        uses: nais/deploy/actions/deploy@v3
         env:
           CLUSTER: dev-gcp
           RESOURCE: nais/dev-gcp-labs.yaml
@@ -130,7 +130,7 @@ jobs:
       - name: Sjekk ut kode
         uses: actions/checkout@v7
       - name: Deploy til prod-gcp intern
-        uses: nais/deploy/actions/deploy@v2
+        uses: nais/deploy/actions/deploy@v3
         env:
           CLUSTER: prod-gcp
           RESOURCE: nais/nais-gcp-intern.yaml
@@ -149,7 +149,7 @@ jobs:
       -   name: Sjekk ut kode
           uses: actions/checkout@v7
       -   name: Deploy til prod-gcp ekstern
-          uses: nais/deploy/actions/deploy@v2
+          uses: nais/deploy/actions/deploy@v3
           env:
             CLUSTER: prod-gcp
             RESOURCE: nais/nais-gcp-ekstern.yaml
