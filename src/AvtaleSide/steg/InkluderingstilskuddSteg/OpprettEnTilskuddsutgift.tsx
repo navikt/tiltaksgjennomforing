@@ -68,18 +68,23 @@ const OpprettEnTilskuddsutgift = (props: Props) => {
             </Button>
             <Modal open={leggertilTilskuddsutgift} onClose={lukkModal} header={{ heading: 'Ny utgift' }} width="medium">
                 {leggertilTilskuddsutgift && (
-                    <Modal.Body>
-                        <TilskuddsutgiftSkjema
-                            leggTilTilskuddsutgift={leggTilTilskuddsutgift}
-                            totalBeløp={totalBeløp}
-                            inkluderingstilskuddSats={inkluderingstilskuddSats}
-                            avtaleStartDato={avtaleStartDato}
-                            avtaleSluttDato={avtaleSluttDato}
-                            lagretekst="Lagre"
-                            onLagret={lukkModal}
-                            onAvbryt={lukkModal}
-                        />
-                    </Modal.Body>
+                    <TilskuddsutgiftSkjema
+                        leggTilTilskuddsutgift={leggTilTilskuddsutgift}
+                        totalBeløp={totalBeløp}
+                        inkluderingstilskuddSats={inkluderingstilskuddSats}
+                        avtaleStartDato={avtaleStartDato}
+                        avtaleSluttDato={avtaleSluttDato}
+                        lagretekst="Lagre"
+                        onLagret={lukkModal}
+                        onAvbryt={lukkModal}
+                    >
+                        {({ felter, knapper }) => (
+                            <>
+                                <Modal.Body>{felter}</Modal.Body>
+                                <Modal.Footer>{knapper}</Modal.Footer>
+                            </>
+                        )}
+                    </TilskuddsutgiftSkjema>
                 )}
             </Modal>
         </VStack>

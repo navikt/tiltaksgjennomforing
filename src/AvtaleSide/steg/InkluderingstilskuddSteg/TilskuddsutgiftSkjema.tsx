@@ -5,6 +5,7 @@ import { InkluderingstilskuddsutgiftType } from '@/types/avtale';
 import { formaterPenger } from '@/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Fieldset, HStack, Select, Textarea, TextField, VStack } from '@navikt/ds-react';
+import { ReactNode, useId } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as z from 'zod';
 import style from './TilskuddsutgiftSkjema.module.less';
@@ -31,6 +32,7 @@ export type Props = {
     onLagret?: () => void;
     onAvbryt?: () => void;
     lagretekst?: string;
+    children?: (deler: { felter: ReactNode; knapper: ReactNode }) => ReactNode;
 };
 
 const lagSkjema = (
@@ -170,8 +172,10 @@ const TilskuddsutgiftSkjema = (props: Props) => {
         lagretekst = 'Legg til utgift',
         avtaleStartDato,
         avtaleSluttDato,
+        children,
     } = props;
 
+    const formId = useId();
     const { inkluderingstilskuddAvtale } = useFeatureToggles();
 
     const minDate = avtaleStartDato ? datoVedMidnatt(parse(avtaleStartDato, 'yyyy-MM-dd', new Date())) : undefined;
@@ -190,123 +194,137 @@ const TilskuddsutgiftSkjema = (props: Props) => {
         onLagret?.();
     });
 
-    return (
-        <form onSubmit={handleSubmit(onSubmit)}>
-            <VStack gap="space-32">
-                <VStack gap="space-16">
-                    {inkluderingstilskuddAvtale && (
-                        <TextField
-                            {...register('navn')}
-                            label="Navn på utgift"
-                            description="En kort beskrivelse av utgiften"
-                            error={formState.errors.navn?.message}
-                            htmlSize={37}
-                            autoComplete="off"
+    const knappestorrelse = children ? 'medium' : 'small';
+
+    const felter = (
+        <form id={formId} onSubmit={handleSubmit(onSubmit)}>
+            <VStack gap="space-16">
+                {inkluderingstilskuddAvtale && (
+                    <TextField
+                        {...register('navn')}
+                        label="Navn på utgift"
+                        description="En kort beskrivelse av utgiften"
+                        error={formState.errors.navn?.message}
+                        htmlSize={37}
+                        autoComplete="off"
+                    />
+                )}
+                <Select
+                    {...register('type')}
+                    error={formState.errors.type?.message}
+                    label="Kategori"
+                    className={style.halvBredde}
+                >
+                    <option value="">Velg type utgift</option>
+                    {alleInkluderingstilskuddstyper.map((currentType) => (
+                        <option key={currentType} value={currentType}>
+                            {inkluderingstilskuddtypeTekst[currentType]}
+                        </option>
+                    ))}
+                </Select>
+                <Controller
+                    name="beløp"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                        <KronerInput
+                            error={fieldState.error?.message}
+                            name={field.name}
+                            label="Beløp inntil"
+                            description="Inkludert moms"
+                            verdi={field.value}
+                            settVerdi={field.onChange}
+                            onBlur={field.onBlur}
+                            htmlSize={21}
                         />
                     )}
-                    <Select
-                        {...register('type')}
-                        error={formState.errors.type?.message}
-                        label="Kategori"
-                        className={style.halvBredde}
-                    >
-                        <option value="">Velg type utgift</option>
-                        {alleInkluderingstilskuddstyper.map((currentType) => (
-                            <option key={currentType} value={currentType}>
-                                {inkluderingstilskuddtypeTekst[currentType]}
-                            </option>
-                        ))}
-                    </Select>
-                    <Controller
-                        name="beløp"
-                        control={control}
-                        render={({ field, fieldState }) => (
-                            <KronerInput
-                                error={fieldState.error?.message}
-                                name={field.name}
-                                label="Beløp inntil"
-                                description="Inkludert moms"
-                                verdi={field.value}
-                                settVerdi={field.onChange}
-                                onBlur={field.onBlur}
-                                htmlSize={21}
-                            />
-                        )}
-                    />
-                    {inkluderingstilskuddAvtale && (
-                        <>
-                            <Textarea
-                                {...register('beskrivelse')}
-                                label="Begrunnelse"
-                                className={style.begrunnelse}
-                                description="Beskriv kort hvorfor denne utgiften er nødvendig"
-                                maxLength={1000}
-                                error={formState.errors.beskrivelse?.message}
-                            />
-                            <Fieldset
-                                legend="Utgiftsperiode"
-                                description="Arbeidsgivers innkjøp/utgift må skje innenfor dette tidsrommet. Frist for innsending av refusjonskrav er 2 måneder etter utgiftsperiodens slutt."
-                                errorPropagation={false}
-                                error={formState.errors.startdato?.message ?? formState.errors.sluttdato?.message}
-                            >
-                                <HStack gap="space-16">
-                                    <Controller
-                                        name="startdato"
-                                        control={control}
-                                        render={({ field, fieldState }) => (
-                                            <SkjemaDatovelger
-                                                label="Utgiftsperiode fra"
-                                                value={field.value}
-                                                onChange={(dato) => {
-                                                    field.onChange(dato);
-                                                    field.onBlur();
-                                                }}
-                                                minDate={minDate}
-                                                maxDate={maxDate}
-                                                error={!!fieldState.error}
-                                            />
-                                        )}
-                                    />
-                                    <Controller
-                                        name="sluttdato"
-                                        control={control}
-                                        render={({ field, fieldState }) => (
-                                            <SkjemaDatovelger
-                                                label="Utgiftsperiode til"
-                                                value={field.value}
-                                                onChange={(dato) => {
-                                                    field.onChange(dato);
-                                                    field.onBlur();
-                                                }}
-                                                minDate={minDate}
-                                                maxDate={maxDate}
-                                                error={!!fieldState.error}
-                                            />
-                                        )}
-                                    />
-                                </HStack>
-                            </Fieldset>
-                        </>
-                    )}
-                </VStack>
-                <HStack gap="space-16">
-                    <LagreKnapp type="submit" size="small" {...lagreKnappProps}>
-                        {lagretekst}
-                    </LagreKnapp>
-                    <Button
-                        type="button"
-                        size="small"
-                        variant="secondary"
-                        onClick={() => {
-                            reset();
-                            onAvbryt?.();
-                        }}
-                    >
-                        Avbryt
-                    </Button>
-                </HStack>
+                />
+                {inkluderingstilskuddAvtale && (
+                    <>
+                        <Textarea
+                            {...register('beskrivelse')}
+                            label="Begrunnelse"
+                            className={style.begrunnelse}
+                            description="Beskriv kort hvorfor denne utgiften er nødvendig"
+                            maxLength={1000}
+                            error={formState.errors.beskrivelse?.message}
+                        />
+                        <Fieldset
+                            legend="Utgiftsperiode"
+                            description="Arbeidsgivers innkjøp/utgift må skje innenfor dette tidsrommet. Frist for innsending av refusjonskrav er 2 måneder etter utgiftsperiodens slutt."
+                            errorPropagation={false}
+                            error={formState.errors.startdato?.message ?? formState.errors.sluttdato?.message}
+                        >
+                            <HStack gap="space-16">
+                                <Controller
+                                    name="startdato"
+                                    control={control}
+                                    render={({ field, fieldState }) => (
+                                        <SkjemaDatovelger
+                                            label="Utgiftsperiode fra"
+                                            value={field.value}
+                                            onChange={(dato) => {
+                                                field.onChange(dato);
+                                                field.onBlur();
+                                            }}
+                                            minDate={minDate}
+                                            maxDate={maxDate}
+                                            error={!!fieldState.error}
+                                        />
+                                    )}
+                                />
+                                <Controller
+                                    name="sluttdato"
+                                    control={control}
+                                    render={({ field, fieldState }) => (
+                                        <SkjemaDatovelger
+                                            label="Utgiftsperiode til"
+                                            value={field.value}
+                                            onChange={(dato) => {
+                                                field.onChange(dato);
+                                                field.onBlur();
+                                            }}
+                                            minDate={minDate}
+                                            maxDate={maxDate}
+                                            error={!!fieldState.error}
+                                        />
+                                    )}
+                                />
+                            </HStack>
+                        </Fieldset>
+                    </>
+                )}
             </VStack>
         </form>
+    );
+
+    const knapper = (
+        <>
+            <LagreKnapp type="submit" form={formId} size={knappestorrelse} {...lagreKnappProps}>
+                {lagretekst}
+            </LagreKnapp>
+            <Button
+                type="button"
+                size={knappestorrelse}
+                variant="secondary"
+                onClick={() => {
+                    reset();
+                    onAvbryt?.();
+                }}
+            >
+                Avbryt
+            </Button>
+        </>
+    );
+
+    if (children) {
+        return children({ felter, knapper });
+    }
+
+    return (
+        <VStack gap="space-32">
+            {felter}
+            <HStack gap="space-16">{knapper}</HStack>
+        </VStack>
     );
 };
 

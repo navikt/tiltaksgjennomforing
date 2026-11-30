@@ -120,6 +120,24 @@ describe('TilskuddsutgiftSkjema', () => {
         );
     });
 
+    it('viser knappene i modalens footer utenfor skjemaet og lukker ved avbryt', async () => {
+        renderMedFeatureToggle(
+            <OpprettEnTilskuddsutgift {...skjemaProps} setIRedigeringsmodus={vi.fn()} iRegideringsmodus={false} />,
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Legg til utgift' }));
+
+        const lagre = screen.getByRole('button', { name: 'Lagre' });
+        const avbryt = screen.getByRole('button', { name: 'Avbryt' });
+        expect(lagre.closest('form')).toBeNull();
+        expect(avbryt.closest('form')).toBeNull();
+        expect((lagre as HTMLButtonElement).form).toBe(screen.getByLabelText('Navn på utgift').closest('form'));
+
+        fireEvent.click(avbryt);
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        expect(skjemaProps.leggTilTilskuddsutgift).not.toHaveBeenCalled();
+    });
+
     it('viser skjemaet direkte i endringsmodalen og holder den åpen til Endre velges', async () => {
         renderMedFeatureToggle(<EndreInkluderingsutgifter />);
         fireEvent.click(screen.getByRole('menuitem', { name: 'Legg til utgift' }));
