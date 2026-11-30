@@ -449,6 +449,8 @@ export interface Inkluderingstilskuddsutgift {
     beskrivelse: string;
     type: InkluderingstilskuddsutgiftType;
     tidspunktLagtTil?: string;
+    startdato?: string;
+    sluttdato?: string;
 }
 
 export interface AlleredeRegistrertAvtale {

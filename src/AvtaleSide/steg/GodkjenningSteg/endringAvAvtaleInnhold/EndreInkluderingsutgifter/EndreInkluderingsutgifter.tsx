@@ -62,14 +62,13 @@ const EndreInkluderingsutgifter: FunctionComponent = () => {
                     <VerticalSpacer rem={2} />
                     <Tilskuddsbeskrivelse åpen={false} />
                     <VerticalSpacer rem={2} />
-
-                    {modalApen && (
-                        <TilskuddsutgiftSkjema
-                            leggTilTilskuddsutgift={leggTil}
-                            totalBeløp={total}
-                            inkluderingstilskuddSats={avtale.gjeldendeInnhold.inkluderingstilskuddSats}
-                        />
-                    )}
+                    <TilskuddsutgiftSkjema
+                        leggTilTilskuddsutgift={leggTil}
+                        totalBeløp={total}
+                        inkluderingstilskuddSats={avtale.gjeldendeInnhold.inkluderingstilskuddSats}
+                        avtaleStartDato={avtale.gjeldendeInnhold.startDato}
+                        avtaleSluttDato={avtale.gjeldendeInnhold.sluttDato}
+                    />
                     <VerticalSpacer rem={2} />
 
                     <div>

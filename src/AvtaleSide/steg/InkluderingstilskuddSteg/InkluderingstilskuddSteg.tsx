@@ -28,9 +28,26 @@ const InkluderingstilskuddSteg: FunctionComponent = () => {
         settAvtaleInnholdVerdier({ inkluderingstilskuddsutgift: slettUtgift(utgifter, utgift) }, true);
     };
 
-    const nyUtgift = (navn: string, beløp: number, beskrivelse: string, type: InkluderingstilskuddsutgiftType) =>
+    const nyUtgift = (
+        navn: string,
+        beløp: number,
+        beskrivelse: string,
+        type: InkluderingstilskuddsutgiftType,
+        startdato: string,
+        sluttdato: string,
+    ) =>
         settAvtaleInnholdVerdier(
-            { inkluderingstilskuddsutgift: leggTilUtgift(utgifter, navn, beløp, beskrivelse, type) },
+            {
+                inkluderingstilskuddsutgift: leggTilUtgift(
+                    utgifter,
+                    navn,
+                    beløp,
+                    beskrivelse,
+                    type,
+                    startdato,
+                    sluttdato,
+                ),
+            },
             true,
         );
 
@@ -75,6 +92,8 @@ const InkluderingstilskuddSteg: FunctionComponent = () => {
                     iRegideringsmodus={iRedigermodus}
                     totalBeløp={totalBeløp}
                     inkluderingstilskuddSats={avtale.gjeldendeInnhold.inkluderingstilskuddSats}
+                    avtaleStartDato={avtale.gjeldendeInnhold.startDato}
+                    avtaleSluttDato={avtale.gjeldendeInnhold.sluttDato}
                 />
 
                 <VerticalSpacer rem={2} />

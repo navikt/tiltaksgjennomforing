@@ -11,19 +11,26 @@ type Props = {
         beløp: number,
         beskrivelse: string,
         type: InkluderingstilskuddsutgiftType,
+        startdato: string,
+        sluttdato: string,
     ) => void;
+    avtaleStartDato?: string;
+    avtaleSluttDato?: string;
     totalBeløp: number;
     inkluderingstilskuddSats: number;
 };
 
-const OpprettEnTilskuddsutgift: FunctionComponent<Props> = ({
-    iRegideringsmodus,
-    setIRedigeringsmodus,
-    leggTilTilskuddsutgift,
-    totalBeløp,
-    inkluderingstilskuddSats,
-}) => {
+const OpprettEnTilskuddsutgift = (props: Props) => {
     const [leggertilTilskuddsutgift, setLeggertilTilskuddsutgift] = useState(false);
+    const {
+        iRegideringsmodus,
+        setIRedigeringsmodus,
+        leggTilTilskuddsutgift,
+        totalBeløp,
+        inkluderingstilskuddSats,
+        avtaleStartDato,
+        avtaleSluttDato,
+    } = props;
 
     const lukkModal = () => {
         setLeggertilTilskuddsutgift(false);
@@ -38,7 +45,7 @@ const OpprettEnTilskuddsutgift: FunctionComponent<Props> = ({
             <Button
                 type="button"
                 variant="secondary"
-                disabled={iRegideringsmodus}
+                disabled={iRegideringsmodus || !avtaleStartDato || !avtaleSluttDato}
                 onClick={() => {
                     setIRedigeringsmodus(true);
                     setLeggertilTilskuddsutgift(true);
@@ -53,6 +60,8 @@ const OpprettEnTilskuddsutgift: FunctionComponent<Props> = ({
                             leggTilTilskuddsutgift={leggTilTilskuddsutgift}
                             totalBeløp={totalBeløp}
                             inkluderingstilskuddSats={inkluderingstilskuddSats}
+                            avtaleStartDato={avtaleStartDato}
+                            avtaleSluttDato={avtaleSluttDato}
                             lagretekst="Lagre"
                             onLagret={lukkModal}
                             onAvbryt={lukkModal}
