@@ -9,7 +9,7 @@ export interface Props {
     onChange: (dato?: string) => Promise<void> | void;
     minDate?: Date;
     maxDate?: Date;
-    error?: string;
+    error?: string | boolean;
     value?: string;
 }
 

@@ -83,7 +83,7 @@ const lagSkjema = (
                 ctx.addIssue({
                     code: 'custom',
                     path: ['startdato'],
-                    message: 'Startdato må ha formatet dd.mm.åååå',
+                    message: "'Utgiftsperiode fra' må ha formatet dd.mm.åååå",
                 });
             }
 
@@ -91,7 +91,7 @@ const lagSkjema = (
                 ctx.addIssue({
                     code: 'custom',
                     path: ['sluttdato'],
-                    message: 'Sluttdato må ha formatet dd.mm.åååå',
+                    message: "'Utgiftsperiode til' må ha formatet dd.mm.åååå",
                 });
             }
 
@@ -99,7 +99,7 @@ const lagSkjema = (
                 ctx.addIssue({
                     code: 'custom',
                     path: ['startdato'],
-                    message: 'Du må fylle ut startdato for avtalen før du kan sette fra-dato for perioden',
+                    message: "Du må fylle ut startdato for avtalen før du kan sette \'utgiftsperiode fra\'",
                 });
             }
 
@@ -107,7 +107,7 @@ const lagSkjema = (
                 ctx.addIssue({
                     code: 'custom',
                     path: ['sluttdato'],
-                    message: 'Du må fylle ut sluttdato for avtalen før du kan sette til-dato for perioden',
+                    message: "Du må fylle ut sluttdato for avtalen før du kan sette \'utgiftsperiode til\'",
                 });
             }
 
@@ -116,13 +116,13 @@ const lagSkjema = (
                     ctx.addIssue({
                         code: 'custom',
                         path: ['startdato'],
-                        message: `Startdato kan tidligst være ${formaterDato(avtaleStartDato, NORSK_DATO_FORMAT)}`,
+                        message: `\'Utgiftsperiode fra\' kan tidligst være ${formaterDato(avtaleStartDato, NORSK_DATO_FORMAT)}`,
                     });
                 } else if (avtaleSluttDato && isAfter(start, avtaleSluttDato)) {
                     ctx.addIssue({
                         code: 'custom',
                         path: ['startdato'],
-                        message: `Startdato kan senest være ${formaterDato(avtaleSluttDato, NORSK_DATO_FORMAT)}`,
+                        message: `\'Utgiftsperiode fra\' kan senest være ${formaterDato(avtaleSluttDato, NORSK_DATO_FORMAT)}`,
                     });
                 }
             }
@@ -132,13 +132,13 @@ const lagSkjema = (
                     ctx.addIssue({
                         code: 'custom',
                         path: ['sluttdato'],
-                        message: `Sluttdato kan tidligst være ${formaterDato(avtaleStartDato, NORSK_DATO_FORMAT)}`,
+                        message: `\'Utgiftsperiode til\' kan tidligst være ${formaterDato(avtaleStartDato, NORSK_DATO_FORMAT)}`,
                     });
                 } else if (avtaleSluttDato && isAfter(slutt, avtaleSluttDato)) {
                     ctx.addIssue({
                         code: 'custom',
                         path: ['sluttdato'],
-                        message: `Sluttdato kan senest være ${formaterDato(avtaleSluttDato, NORSK_DATO_FORMAT)}`,
+                        message: `\'Utgiftsperiode til\' kan senest være ${formaterDato(avtaleSluttDato, NORSK_DATO_FORMAT)}`,
                     });
                 }
             }
@@ -148,7 +148,7 @@ const lagSkjema = (
                     ctx.addIssue({
                         code: 'custom',
                         path: ['sluttdato'],
-                        message: 'Sluttdato kan ikke være før startdato',
+                        message: "'Utgiftsperiode til' på perioden kan ikke være før 'utgiftsperiode fra'",
                     });
                 } else if (!isBefore(slutt, datoVedMidnatt(addMonths(start, 3))!)) {
                     ctx.addIssue({
@@ -246,6 +246,8 @@ const TilskuddsutgiftSkjema = (props: Props) => {
                             <Fieldset
                                 legend="Utgiftsperiode"
                                 description="Arbeidsgivers innkjøp/utgift må skje innenfor dette tidsrommet. Frist for innsending av refusjonskrav er 2 måneder etter utgiftsperiodens slutt."
+                                errorPropagation={false}
+                                error={formState.errors.startdato?.message ?? formState.errors.sluttdato?.message}
                             >
                                 <HStack gap="space-16">
                                     <Controller
@@ -261,7 +263,7 @@ const TilskuddsutgiftSkjema = (props: Props) => {
                                                 }}
                                                 minDate={minDate}
                                                 maxDate={maxDate}
-                                                error={fieldState.error?.message}
+                                                error={!!fieldState.error}
                                             />
                                         )}
                                     />
@@ -278,7 +280,7 @@ const TilskuddsutgiftSkjema = (props: Props) => {
                                                 }}
                                                 minDate={minDate}
                                                 maxDate={maxDate}
-                                                error={fieldState.error?.message}
+                                                error={!!fieldState.error}
                                             />
                                         )}
                                     />
