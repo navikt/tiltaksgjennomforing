@@ -5,7 +5,7 @@ import { endreInkluderingstilskudd } from '@/services/rest-service';
 import { FeatureToggleContext, FeatureToggleProviderInitialState } from '@/FeatureToggles/FeatureToggleProvider';
 import EndreInkluderingsutgifter from '../GodkjenningSteg/endringAvAvtaleInnhold/EndreInkluderingsutgifter/EndreInkluderingsutgifter';
 import OpprettEnTilskuddsutgift from './OpprettEnTilskuddsutgift';
-import TilskuddsutgiftSkjema, { TilskuddsutgiftSkjemaProps } from './TilskuddsutgiftSkjema';
+import TilskuddsutgiftSkjema, { Props } from './TilskuddsutgiftSkjema';
 
 vi.mock('@/AvtaleProvider', async () => {
     const { createContext } = await import('react');
@@ -15,6 +15,8 @@ vi.mock('@/AvtaleProvider', async () => {
                 gjeldendeInnhold: {
                     inkluderingstilskuddsutgift: [],
                     inkluderingstilskuddSats: 1000,
+                    startDato: '2025-01-01',
+                    sluttDato: '2025-12-31',
                 },
             },
             hentAvtale: vi.fn().mockResolvedValue(undefined),
@@ -41,10 +43,12 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const skjemaProps: TilskuddsutgiftSkjemaProps = {
+const skjemaProps: Props = {
     leggTilTilskuddsutgift: vi.fn(),
     totalBeløp: 0,
     inkluderingstilskuddSats: 1000,
+    avtaleStartDato: '2025-01-01',
+    avtaleSluttDato: '2025-12-31',
 };
 
 const renderMedFeatureToggle = (ui: ReactElement, inkluderingstilskuddAvtale = true) =>
@@ -61,6 +65,12 @@ const fyllUtSkjema = (beløp = '100') => {
     const input = screen.getByLabelText('Beløp inntil');
     fireEvent.change(input, { target: { value: beløp } });
     fireEvent.blur(input);
+    const startdato = screen.getByLabelText('Utgiftsperiode fra');
+    fireEvent.change(startdato, { target: { value: '01.01.2025' } });
+    fireEvent.blur(startdato);
+    const sluttdato = screen.getByLabelText('Utgiftsperiode til');
+    fireEvent.change(sluttdato, { target: { value: '31.01.2025' } });
+    fireEvent.blur(sluttdato);
 };
 
 describe('TilskuddsutgiftSkjema', () => {
@@ -75,7 +85,9 @@ describe('TilskuddsutgiftSkjema', () => {
         fireEvent.blur(input);
         fireEvent.click(screen.getByRole('button', { name: 'Legg til utgift' }));
 
-        await waitFor(() => expect(skjemaProps.leggTilTilskuddsutgift).toHaveBeenCalledWith('', 100, '', 'UTSTYR'));
+        await waitFor(() =>
+            expect(skjemaProps.leggTilTilskuddsutgift).toHaveBeenCalledWith('', 100, '', 'UTSTYR', '', ''),
+        );
     });
 
     it('krever kategori og beløp når inkluderingstilskuddAvtale er av', async () => {
@@ -103,7 +115,27 @@ describe('TilskuddsutgiftSkjema', () => {
             100,
             'Tilpasset arbeidsplassen',
             'UTSTYR',
+            '2025-01-01',
+            '2025-01-31',
         );
+    });
+
+    it('viser knappene i modalens footer utenfor skjemaet og lukker ved avbryt', async () => {
+        renderMedFeatureToggle(
+            <OpprettEnTilskuddsutgift {...skjemaProps} setIRedigeringsmodus={vi.fn()} iRegideringsmodus={false} />,
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Legg til utgift' }));
+
+        const lagre = screen.getByRole('button', { name: 'Lagre' });
+        const avbryt = screen.getByRole('button', { name: 'Avbryt' });
+        expect(lagre.closest('form')).toBeNull();
+        expect(avbryt.closest('form')).toBeNull();
+        expect((lagre as HTMLButtonElement).form).toBe(screen.getByLabelText('Navn på utgift').closest('form'));
+
+        fireEvent.click(avbryt);
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        expect(skjemaProps.leggTilTilskuddsutgift).not.toHaveBeenCalled();
     });
 
     it('viser skjemaet direkte i endringsmodalen og holder den åpen til Endre velges', async () => {
@@ -123,7 +155,14 @@ describe('TilskuddsutgiftSkjema', () => {
 
         await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
         expect(endreInkluderingstilskudd).toHaveBeenCalledWith(expect.anything(), [
-            { navn: 'Arbeidssko', beløp: 100, beskrivelse: 'Tilpasset arbeidsplassen', type: 'UTSTYR' },
+            {
+                navn: 'Arbeidssko',
+                beløp: 100,
+                beskrivelse: 'Tilpasset arbeidsplassen',
+                type: 'UTSTYR',
+                startdato: '2025-01-01',
+                sluttdato: '2025-01-31',
+            },
         ]);
     });
 
@@ -172,6 +211,8 @@ describe('TilskuddsutgiftSkjema', () => {
                 100,
                 'Tilpasset arbeidsplassen',
                 'UTSTYR',
+                '2025-01-01',
+                '2025-01-31',
             ),
         );
     });
