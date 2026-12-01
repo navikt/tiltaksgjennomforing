@@ -15,6 +15,10 @@ import {
 } from 'date-fns';
 import { nb } from 'date-fns/locale';
 
+export const formaterTimer = (timer: number): string => {
+    return `${timer} ${timer === 1 ? 'time' : 'timer'}`;
+};
+
 const units: Array<{ unit: keyof Duration; single: string; plural: string }> = [
     { unit: 'years', single: 'år', plural: 'år' },
     { unit: 'months', single: 'måned', plural: 'måneder' },
@@ -137,6 +141,14 @@ export const datoPluss = (dato: string | Date, duration: Duration) => add(subDay
 export const datoMinus = (dato: string | Date, duration: Duration) => sub(addDays(dato, 1), duration);
 
 export const datoFraDagensDato = (duration: Duration) => datoPluss(new Date(), duration);
+
+export const parseHvisDefinert = (muligDato?: string) => {
+    if (!muligDato) {
+        return;
+    }
+    const parsed = parse(muligDato, 'yyyy-MM-dd', new Date());
+    return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+};
 
 export const datoVedMidnatt = (dato?: Date | string) => {
     if (!dato) {

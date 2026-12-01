@@ -8,7 +8,7 @@ import { handterFeil } from '@/utils/apiFeilUtils';
 import { Alert, BodyShort, Label, Link } from '@navikt/ds-react';
 import { useState } from 'react';
 import styles from './forlengAvtale.module.less';
-import DatovelgerForlengOgForkort from '@/komponenter/datovelger/DatovelgerForlengOgForkort';
+import SkjemaDatovelger from '@/komponenter/datovelger/SkjemaDatovelger';
 import { formaterDato, NORSK_DATO_FORMAT } from '@/utils/datoUtils';
 import { addDays } from 'date-fns';
 import { NotePencilIcon } from '@navikt/aksel-icons';
@@ -97,10 +97,10 @@ const ForlengAvtale = () => {
                                     {formaterDato(naavaerendeSluttDato, NORSK_DATO_FORMAT)}
                                 </BodyShort>
                             </div>
-                            <DatovelgerForlengOgForkort
+                            <SkjemaDatovelger
                                 value={sluttDato}
-                                legend="Velg ny sluttdato for avtalen"
-                                onChangeHåndtereNyDato={onDatoChange}
+                                label="Velg ny sluttdato for avtalen"
+                                onChange={onDatoChange}
                                 minDate={addDays(naavaerendeSluttDato, 1)}
                             />
                             {feil && (
