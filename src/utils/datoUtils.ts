@@ -150,11 +150,11 @@ export const parseHvisDefinert = (muligDato?: string) => {
     return Number.isNaN(parsed.getTime()) ? undefined : parsed;
 };
 
-export const datoVedMidnatt = (dato?: Date) => {
+export const datoVedMidnatt = (dato?: Date | string) => {
     if (!dato) {
         return undefined;
     }
-    const d = new Date(dato);
+    const d = typeof dato === 'string' ? parse(dato, 'yyyy-MM-dd', new Date()) : new Date(dato);
     d.setHours(0, 0, 0, 0);
     return d;
 };
