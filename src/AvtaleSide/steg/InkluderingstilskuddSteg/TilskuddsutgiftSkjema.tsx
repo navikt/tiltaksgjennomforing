@@ -13,7 +13,7 @@ import { alleInkluderingstilskuddstyper } from '@/AvtaleSide/steg/Inkluderingsti
 
 import { useFeatureToggles } from '@/FeatureToggles';
 import { addMonths, isAfter, isBefore, parse } from 'date-fns';
-import { datoVedMidnatt, formaterDato, NORSK_DATO_FORMAT } from '@/utils/datoUtils';
+import { datoVedMidnatt, formaterDato, NORSK_DATO_FORMAT, parseHvisDefinert } from '@/utils/datoUtils';
 import SkjemaDatovelger from '@/komponenter/datovelger/SkjemaDatovelger';
 
 export type Props = {
@@ -76,10 +76,8 @@ const lagSkjema = (
                 return;
             }
 
-            const parsedStart = parse(data.startdato, 'yyyy-MM-dd', new Date());
-            const parsedSlutt = parse(data.sluttdato, 'yyyy-MM-dd', new Date());
-            const start = Number.isNaN(parsedStart.getTime()) ? undefined : parsedStart;
-            const slutt = Number.isNaN(parsedSlutt.getTime()) ? undefined : parsedSlutt;
+            const start = parseHvisDefinert(data.startdato);
+            const slutt = parseHvisDefinert(data.sluttdato);
 
             if (data.startdato && !start) {
                 ctx.addIssue({

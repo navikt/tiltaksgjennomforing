@@ -11,6 +11,7 @@ import {
     add,
     sub,
     subDays,
+    parse,
 } from 'date-fns';
 import { nb } from 'date-fns/locale';
 
@@ -140,6 +141,14 @@ export const datoPluss = (dato: string | Date, duration: Duration) => add(subDay
 export const datoMinus = (dato: string | Date, duration: Duration) => sub(addDays(dato, 1), duration);
 
 export const datoFraDagensDato = (duration: Duration) => datoPluss(new Date(), duration);
+
+export const parseHvisDefinert = (muligDato?: string) => {
+    if (!muligDato) {
+        return;
+    }
+    const parsed = parse(muligDato, 'yyyy-MM-dd', new Date());
+    return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+};
 
 export const datoVedMidnatt = (dato?: Date) => {
     if (!dato) {
