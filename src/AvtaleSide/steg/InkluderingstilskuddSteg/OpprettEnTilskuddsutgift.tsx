@@ -12,9 +12,9 @@ type Props = {
         navn: string,
         beløp: number,
         beskrivelse: string,
-        type: InkluderingstilskuddsutgiftType,
         startdato: string,
         sluttdato: string,
+        type?: InkluderingstilskuddsutgiftType,
     ) => void;
     avtaleStartDato?: string;
     avtaleSluttDato?: string;

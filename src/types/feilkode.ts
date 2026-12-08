@@ -55,6 +55,7 @@ export type Feilkode =
     | 'INKLUDERINGSTILSKUDD_PERIODE_PAA_TVERS_AV_AAR'
     | 'INKLUDERINGSTILSKUDD_PERIODE_UTGIFT_MANGLER_DATO'
     | 'INKLUDERINGSTILSKUDD_UTGIFT_MANGLER_TILSKUDDSPERIODE'
+    | 'INKLUDERINGSTILSKUDD_UTGIFT_MANGLER_TYPE'
     | 'KAN_IKKE_ENDRE'
     | 'KAN_IKKE_ENDRE_ANNULLERT_AVTALE'
     | 'KAN_IKKE_ENDRE_ARENA_MIGRERINGSDATO_INNGAATT_AVTALE'
@@ -221,6 +222,7 @@ export const Feilmeldinger: { [key in Feilkode]: string } = {
     INKLUDERINGSTILSKUDD_PERIODE_UTGIFT_MANGLER_DATO: 'Utgiften mangler start- og/eller sluttdato',
     INKLUDERINGSTILSKUDD_UTGIFT_MANGLER_TILSKUDDSPERIODE:
         'Kan ikke godkjenne avtalen. Noen utgifter mangler tilskuddsperiode.',
+    INKLUDERINGSTILSKUDD_UTGIFT_MANGLER_TYPE: 'Du må sette utgiftstype på alle utgiftene før du kan godkjenne avtalen',
     KAN_IKKE_ENDRE: 'Kan ikke endre avtale.',
     KAN_IKKE_ENDRE_ANNULLERT_AVTALE: 'Kan ikke endre en annullert avtale',
     KAN_IKKE_ENDRE_ARENA_MIGRERINGSDATO_INNGAATT_AVTALE:
