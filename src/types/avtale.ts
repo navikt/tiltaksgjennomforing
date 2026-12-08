@@ -447,7 +447,7 @@ export interface Inkluderingstilskuddsutgift {
     navn: string;
     beløp: number;
     beskrivelse: string;
-    type: InkluderingstilskuddsutgiftType;
+    type?: InkluderingstilskuddsutgiftType;
     tidspunktLagtTil?: string;
     startdato?: string;
     sluttdato?: string;

@@ -3,6 +3,8 @@ import { ReactElement } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { endreInkluderingstilskudd } from '@/services/rest-service';
 import { FeatureToggleContext, FeatureToggleProviderInitialState } from '@/FeatureToggles/FeatureToggleProvider';
+import { InnloggetBrukerContext } from '@/InnloggingBoundary/InnloggingBoundary';
+import { Rolle } from '@/types';
 import EndreInkluderingsutgifter from '../GodkjenningSteg/endringAvAvtaleInnhold/EndreInkluderingsutgifter/EndreInkluderingsutgifter';
 import OpprettEnTilskuddsutgift from './OpprettEnTilskuddsutgift';
 import TilskuddsutgiftSkjema, { Props } from './TilskuddsutgiftSkjema';
@@ -51,16 +53,28 @@ const skjemaProps: Props = {
     avtaleSluttDato: '2025-12-31',
 };
 
-const renderMedFeatureToggle = (ui: ReactElement, inkluderingstilskuddAvtale = true) =>
+const renderMedFeatureToggle = (ui: ReactElement, inkluderingstilskuddAvtale = true, rolle: Rolle = 'VEILEDER') =>
     render(
-        <FeatureToggleContext.Provider value={{ ...FeatureToggleProviderInitialState, inkluderingstilskuddAvtale }}>
-            {ui}
-        </FeatureToggleContext.Provider>,
+        <InnloggetBrukerContext.Provider
+            value={{
+                identifikator: '',
+                erNavAnsatt: rolle === 'VEILEDER',
+                altinnTilganger: { hierarki: [], tilganger: {} },
+                rolle,
+                navEnheter: [],
+            }}
+        >
+            <FeatureToggleContext.Provider value={{ ...FeatureToggleProviderInitialState, inkluderingstilskuddAvtale }}>
+                {ui}
+            </FeatureToggleContext.Provider>
+        </InnloggetBrukerContext.Provider>,
     );
 
-const fyllUtSkjema = (beløp = '100') => {
+const fyllUtSkjema = (beløp = '100', velgKategori = true) => {
     fireEvent.change(screen.getByLabelText('Navn på utgift'), { target: { value: 'Arbeidssko' } });
-    fireEvent.change(screen.getByLabelText('Kategori'), { target: { value: 'UTSTYR' } });
+    if (velgKategori) {
+        fireEvent.change(screen.getByLabelText('Kategori'), { target: { value: 'UTSTYR' } });
+    }
     fireEvent.change(screen.getByLabelText('Begrunnelse'), { target: { value: 'Tilpasset arbeidsplassen' } });
     const input = screen.getByLabelText('Beløp inntil');
     fireEvent.change(input, { target: { value: beløp } });
@@ -86,7 +100,7 @@ describe('TilskuddsutgiftSkjema', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Legg til utgift' }));
 
         await waitFor(() =>
-            expect(skjemaProps.leggTilTilskuddsutgift).toHaveBeenCalledWith('', 100, '', 'UTSTYR', '', ''),
+            expect(skjemaProps.leggTilTilskuddsutgift).toHaveBeenCalledWith('', 100, '', '', '', 'UTSTYR'),
         );
     });
 
@@ -114,9 +128,9 @@ describe('TilskuddsutgiftSkjema', () => {
             'Arbeidssko',
             100,
             'Tilpasset arbeidsplassen',
-            'UTSTYR',
             '2025-01-01',
             '2025-01-31',
+            'UTSTYR',
         );
     });
 
@@ -210,9 +224,28 @@ describe('TilskuddsutgiftSkjema', () => {
                 'Arbeidssko',
                 100,
                 'Tilpasset arbeidsplassen',
-                'UTSTYR',
                 '2025-01-01',
                 '2025-01-31',
+                'UTSTYR',
+            ),
+        );
+    });
+
+    it('skjuler kategori og lagrer uten type for arbeidsgiver', async () => {
+        renderMedFeatureToggle(<TilskuddsutgiftSkjema {...skjemaProps} />, true, 'ARBEIDSGIVER');
+
+        expect(screen.queryByLabelText('Kategori')).toBeNull();
+        fyllUtSkjema('100', false);
+        fireEvent.click(screen.getByRole('button', { name: 'Legg til utgift' }));
+
+        await waitFor(() =>
+            expect(skjemaProps.leggTilTilskuddsutgift).toHaveBeenCalledWith(
+                'Arbeidssko',
+                100,
+                'Tilpasset arbeidsplassen',
+                '2025-01-01',
+                '2025-01-31',
+                undefined,
             ),
         );
     });
