@@ -2,18 +2,16 @@ import KnappMedIkon from '@/komponenter/KnappMedIkon/KnappMedIkon';
 import { inkluderingstilskuddtypeTekst } from '@/messages';
 import { Inkluderingstilskuddsutgift } from '@/types/avtale';
 import { formaterPenger } from '@/utils';
-import { ActionMenu, Button, HStack, Table, Tag } from '@navikt/ds-react';
+import { HStack, Table, Tag } from '@navikt/ds-react';
 import React, { FunctionComponent } from 'react';
 import { useFeatureToggles } from '@/FeatureToggles';
 import { useInnloggetBruker } from '@/InnloggingBoundary/InnloggingBoundary';
-import { MenuElipsisVerticalIcon, PencilIcon, TrashIcon } from '@navikt/aksel-icons';
 
 type Props = {
     utgifter: Inkluderingstilskuddsutgift[];
-    kanSlette?: 'ALLE_UTGIFTER' | 'NYE_UTGIFTER';
-    kanEndre?: 'ALLE_UTGIFTER' | 'NYE_UTGIFTER';
+    redigerbar: boolean;
+    skalKunneSlette?: boolean;
     slett?: (utgift: Inkluderingstilskuddsutgift) => void;
-    endre?: (utgift: Inkluderingstilskuddsutgift) => void;
 };
 
 // Ulagrede utgifter har ingen id, så de får en stabil klientnøkkel knyttet til objektet.
@@ -40,11 +38,8 @@ const TilskuddsutgiftTabell: FunctionComponent<Props> = (props) => {
         return null;
     }
 
-    const kanRedigieres = (!!props.kanSlette && !!props.slett) || (!!props.kanEndre && !!props.endre);
-    const kanSlette = (utgift: Inkluderingstilskuddsutgift) =>
-        props.kanSlette === 'NYE_UTGIFTER' ? utgift.id === undefined : props.kanSlette === 'ALLE_UTGIFTER';
-    const kanEndre = (utgift: Inkluderingstilskuddsutgift) =>
-        props.kanEndre === 'NYE_UTGIFTER' ? utgift.id === undefined : props.kanEndre === 'ALLE_UTGIFTER';
+    const kanUtgiftSlettes = (utgift: Inkluderingstilskuddsutgift) =>
+        props.redigerbar && (props.skalKunneSlette || utgift.id === undefined);
 
     return (
         <Table size="small">
@@ -62,7 +57,7 @@ const TilskuddsutgiftTabell: FunctionComponent<Props> = (props) => {
                     <Table.HeaderCell align="center" scope="col">
                         Type kostnad
                     </Table.HeaderCell>
-                    {kanRedigieres && (
+                    {props.redigerbar && (
                         <Table.HeaderCell align="center" scope="col">
                             Handling
                         </Table.HeaderCell>
@@ -70,44 +65,32 @@ const TilskuddsutgiftTabell: FunctionComponent<Props> = (props) => {
                 </Table.Row>
             </Table.Header>
             <Table.Body>
-                {props.utgifter.map((utgift) =>
-                    inkluderingstilskuddAvtale ? (
+                {props.utgifter.map((utgift) => {
+                    const sletteCelle = props.redigerbar && (
+                        <Table.DataCell align="center">
+                            {kanUtgiftSlettes(utgift) && (
+                                <HStack justify="center">
+                                    <KnappMedIkon
+                                        onClick={() => props.slett?.(utgift)}
+                                        label="Slett"
+                                        ikonType="soppelkasse"
+                                    />
+                                </HStack>
+                            )}
+                        </Table.DataCell>
+                    );
+                    return inkluderingstilskuddAvtale ? (
                         <Table.ExpandableRow key={radnøkkel(utgift)} content={utgift.beskrivelse}>
                             <Table.DataCell>{utgift.navn}</Table.DataCell>
                             <Table.DataCell align="right">{formaterPenger(utgift.beløp)}</Table.DataCell>
                             <Table.DataCell align="center">
                                 {utgift.type && inkluderingstilskuddtypeTekst[utgift.type]}
                                 {!utgift.type && rolle === 'VEILEDER' && <Tag variant="warning">Ikke satt</Tag>}
-                                {!utgift.type && rolle !== 'VEILEDER' && 'Settes av veileder'}
-                            </Table.DataCell>
-                            <Table.DataCell align="center">
-                                {(kanSlette(utgift) || kanEndre(utgift)) && (
-                                    <ActionMenu>
-                                        <ActionMenu.Trigger>
-                                            <Button
-                                                data-color="neutral"
-                                                icon={<MenuElipsisVerticalIcon title="Meny" />}
-                                                size="small"
-                                                variant="tertiary"
-                                            />
-                                        </ActionMenu.Trigger>
-                                        <ActionMenu.Content>
-                                            {kanEndre(utgift) && (
-                                                <ActionMenu.Item onSelect={() => props.endre?.(utgift)}>
-                                                    <PencilIcon aria-hidden />
-                                                    Endre
-                                                </ActionMenu.Item>
-                                            )}
-                                            {kanSlette(utgift) && (
-                                                <ActionMenu.Item onSelect={() => props.slett?.(utgift)}>
-                                                    <TrashIcon aria-hidden />
-                                                    Slett
-                                                </ActionMenu.Item>
-                                            )}
-                                        </ActionMenu.Content>
-                                    </ActionMenu>
+                                {!utgift.type && rolle !== 'VEILEDER' && (
+                                    <Tag variant="warning">Settes av veileder</Tag>
                                 )}
                             </Table.DataCell>
+                            {sletteCelle}
                         </Table.ExpandableRow>
                     ) : (
                         <Table.Row key={radnøkkel(utgift)}>
@@ -119,20 +102,10 @@ const TilskuddsutgiftTabell: FunctionComponent<Props> = (props) => {
                                     <Tag variant="warning">Ikke satt</Tag>
                                 )}
                             </Table.DataCell>
-                            <Table.DataCell align="center">
-                                {kanSlette(utgift) && (
-                                    <HStack justify="center">
-                                        <KnappMedIkon
-                                            onClick={() => props.slett?.(utgift)}
-                                            label="Slett"
-                                            ikonType="soppelkasse"
-                                        />
-                                    </HStack>
-                                )}
-                            </Table.DataCell>
+                            {sletteCelle}
                         </Table.Row>
-                    ),
-                )}
+                    );
+                })}
             </Table.Body>
         </Table>
     );

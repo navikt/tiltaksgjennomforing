@@ -11,9 +11,13 @@ export const summerUtgifter = (utgifter: Inkluderingstilskuddsutgift[]): number 
 
 export const leggTilUtgift = (
     utgifter: Inkluderingstilskuddsutgift[],
-    utgift: Inkluderingstilskuddsutgift,
-): Inkluderingstilskuddsutgift[] =>
-    utgift.id ? [...utgifter.filter((u) => u.id !== utgift.id), utgift] : [...utgifter, utgift];
+    navn: string,
+    beløp: number,
+    beskrivelse: string,
+    startdato: string,
+    sluttdato: string,
+    type?: InkluderingstilskuddsutgiftType,
+): Inkluderingstilskuddsutgift[] => [...utgifter, { navn, beløp, beskrivelse, startdato, sluttdato, type }];
 
 export const slettUtgift = (
     utgifter: Inkluderingstilskuddsutgift[],
@@ -25,7 +29,14 @@ export const useUlagredeUtgifter = (lagredeUtgifter: Inkluderingstilskuddsutgift
     return {
         utgifter,
         total: summerUtgifter(utgifter),
-        leggTil: (utgift: Inkluderingstilskuddsutgift) => setUtgifter((forrige) => leggTilUtgift(forrige, utgift)),
+        leggTil: (
+            navn: string,
+            beløp: number,
+            beskrivelse: string,
+            startdato: string,
+            sluttdato: string,
+            type?: InkluderingstilskuddsutgiftType,
+        ) => setUtgifter((forrige) => leggTilUtgift(forrige, navn, beløp, beskrivelse, startdato, sluttdato, type)),
         slett: (utgift: Inkluderingstilskuddsutgift) => setUtgifter((forrige) => slettUtgift(forrige, utgift)),
         tilbakestill: setUtgifter,
     };

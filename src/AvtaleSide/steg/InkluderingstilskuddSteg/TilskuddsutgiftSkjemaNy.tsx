@@ -139,10 +139,11 @@ const lagSkjema = (
 
 const TilskuddsutgiftSkjemaNy = (props: Props) => {
     const {
-        defaultVerdi,
+        leggTilTilskuddsutgift,
+        totalBeløp,
         inkluderingstilskuddSats,
-        onLagre,
-        onLukk,
+        onLagret,
+        onAvbryt,
         lagretekst = 'Legg til utgift',
         avtaleStartDato,
         avtaleSluttDato,
@@ -151,28 +152,20 @@ const TilskuddsutgiftSkjemaNy = (props: Props) => {
 
     const formId = useId();
     const { rolle } = useInnloggetBruker();
-    const totalBeløp = props.totalBeløp - (defaultVerdi?.beløp ?? 0);
     const minDate = avtaleStartDato ? datoVedMidnatt(parse(avtaleStartDato, 'yyyy-MM-dd', new Date())) : undefined;
     const maxDate = avtaleSluttDato ? datoVedMidnatt(parse(avtaleSluttDato, 'yyyy-MM-dd', new Date())) : undefined;
 
     const schema = lagSkjema(inkluderingstilskuddSats, totalBeløp, minDate, maxDate, rolle);
     const { register, control, handleSubmit, formState, getValues, reset } = useForm<z.infer<typeof schema>>({
         resolver: zodResolver(schema),
-        defaultValues: {
-            navn: defaultVerdi?.navn ?? '',
-            beskrivelse: defaultVerdi?.beskrivelse ?? '',
-            startdato: defaultVerdi?.startdato ?? '',
-            sluttdato: defaultVerdi?.sluttdato,
-            beløp: defaultVerdi?.beløp,
-            type: defaultVerdi?.type,
-        },
+        defaultValues: { navn: '', beskrivelse: '', startdato: '', sluttdato: '' },
     });
 
     const [onSubmit, lagreKnappProps] = useLagreKnapp(async () => {
         const { navn, beløp, beskrivelse, type, startdato, sluttdato } = schema.parse(getValues());
-        await onLagre({ id: defaultVerdi?.id, navn, beløp, beskrivelse, startdato, sluttdato, type });
+        await leggTilTilskuddsutgift(navn, beløp, beskrivelse, startdato, sluttdato, type);
         reset();
-        onLukk?.();
+        onLagret?.();
     });
 
     const knappestorrelse = children ? 'medium' : 'small';
@@ -285,7 +278,7 @@ const TilskuddsutgiftSkjemaNy = (props: Props) => {
                 variant="secondary"
                 onClick={() => {
                     reset();
-                    onLukk?.();
+                    onAvbryt?.();
                 }}
             >
                 Avbryt

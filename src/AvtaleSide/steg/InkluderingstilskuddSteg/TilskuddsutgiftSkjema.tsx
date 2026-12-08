@@ -1,17 +1,24 @@
 import { useFeatureToggles } from '@/FeatureToggles';
-import { Inkluderingstilskuddsutgift, InkluderingstilskuddsutgiftType } from '@/types/avtale';
+import { InkluderingstilskuddsutgiftType } from '@/types/avtale';
 import { ReactNode } from 'react';
 import TilskuddsutgiftSkjemaGammel from './TilskuddsutgiftSkjemaGammel';
 import TilskuddsutgiftSkjemaNy from './TilskuddsutgiftSkjemaNy';
 
 export type Props = {
-    defaultVerdi?: Inkluderingstilskuddsutgift;
-    onLagre: (utgift: Inkluderingstilskuddsutgift) => Promise<void> | void;
+    leggTilTilskuddsutgift: (
+        navn: string,
+        beløp: number,
+        beskrivelse: string,
+        startdato: string,
+        sluttdato: string,
+        type?: InkluderingstilskuddsutgiftType,
+    ) => void;
     avtaleStartDato?: string;
     avtaleSluttDato?: string;
     totalBeløp: number;
     inkluderingstilskuddSats: number;
-    onLukk?: () => void;
+    onLagret?: () => void;
+    onAvbryt?: () => void;
     lagretekst?: string;
     children?: (deler: { felter: ReactNode; knapper: ReactNode }) => ReactNode;
 };
