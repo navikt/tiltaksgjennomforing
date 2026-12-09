@@ -314,7 +314,8 @@ export const Feilmeldinger: { [key in Feilkode]: string } = {
     SOMMERJOBB_IKKE_GAMMEL_NOK: 'Deltaker må være fylt 16 år',
     START_ETTER_SLUTT: 'Startdato er etter sluttdato',
     TILSKUDDSPERIODE_AVSLAGSFORKLARING_PAAKREVD: 'Avslagsforklaring må fylles ut',
-    TILSKUDDSPERIODE_BEHANDLE_FOR_TIDLIG: 'Tilskuddsperioden kan ikke behandles tidligere enn 2 uker før startdato',
+    TILSKUDDSPERIODE_BEHANDLE_FOR_TIDLIG:
+        'Tilskuddsperioden kan ikke behandles tidligere enn 3 mnd før startdato eller før budsjett for neste år er vedtatt',
     TILSKUDDSPERIODE_ENHET_FIRE_SIFFER: 'Enheten må oppgis som et firesifret tall',
     TILSKUDDSPERIODE_ER_ALLEREDE_BEHANDLET: 'Tilskuddsperioden er allerede behandlet',
     TILSKUDDSPERIODE_INGEN_AVSLAGSAARSAKER: 'Minst én avslagsårsak må velges',
