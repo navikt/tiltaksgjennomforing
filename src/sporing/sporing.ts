@@ -7,7 +7,19 @@ export const SPORING_SCRIPT_ID = 'reops-sporing-script';
 export const SPORING_SCRIPT_SRC_PROD = 'https://cdn.nav.no/team-researchops/sporing/sporing.js';
 export const SPORING_SCRIPT_SRC_DEV = 'https://cdn.nav.no/team-researchops/sporing/sporing-dev.js';
 export const SPORING_ID_PROD = 'bcc79a56-3b7a-4605-8a1e-11f88fadfe55';
-export const SPORING_ID_DEV = 'c76ee4a2-0f48-4123-8bca-858841998da3';
+export const SPORING_ID_DEV = '2de61850-9e3a-4186-a321-73c6a1398872';
+export const SPORING_ID_INTERN_PROD = '96b1baab-b026-4e16-86d7-f84b63e5c825';
+export const SPORING_ID_INTERN_DEV = 'c76ee4a2-0f48-4123-8bca-858841998da3';
+
+export type Sporingsflate = 'intern' | 'ekstern';
+
+const NETTSTED_ID_FOR_FLATE: Record<Sporingsflate, { dev: string; prod: string }> = {
+    ekstern: { dev: SPORING_ID_DEV, prod: SPORING_ID_PROD },
+    intern: { dev: SPORING_ID_INTERN_DEV, prod: SPORING_ID_INTERN_PROD },
+};
+
+const INTERNE_ROLLER: Rolle[] = ['VEILEDER', 'BESLUTTER'];
+const PROD_VERTER = ['arbeidsgiver.nav.no', 'tiltaksgjennomforing.intern.nav.no'];
 
 export type PageType =
     | 'oversikt'
@@ -37,12 +49,23 @@ export function hentSidetype(stiNavn: string): PageType {
     return treff?.sideType ?? 'ukjent-side';
 }
 
-export function hentSporingsID(vertnavn: string): string | undefined {
-    return erDevMiljo(vertnavn) ? SPORING_ID_DEV : SPORING_ID_PROD;
+export function hentSporingsflate(rolle: Rolle): Sporingsflate {
+    return INTERNE_ROLLER.includes(rolle) ? 'intern' : 'ekstern';
+}
+
+export function hentNettstedId(vertnavn: string, flate: Sporingsflate): string | undefined {
+    const nettstedId = NETTSTED_ID_FOR_FLATE[flate];
+    if (erDevMiljo(vertnavn)) {
+        return nettstedId.dev;
+    }
+    if (erProdMiljo(vertnavn)) {
+        return nettstedId.prod;
+    }
+    return undefined;
 }
 
 export function hentSporingsSkriptUrl(vertnavn: string): string {
-    return erDevMiljo(vertnavn) ? SPORING_SCRIPT_SRC_DEV : SPORING_SCRIPT_SRC_PROD;
+    return erProdMiljo(vertnavn) ? SPORING_SCRIPT_SRC_PROD : SPORING_SCRIPT_SRC_DEV;
 }
 
 const OFFENTLIGE_SIDER: PageType[] = ['informasjonsside', 'ukjent-side'];
@@ -52,7 +75,8 @@ export function erOffentligSide(stiNavn: string): boolean {
 }
 
 let sporingsRolle: Rolle = 'INGEN_ROLLE';
-let sporingsRolleAvklart = false;
+// Huskes når rollen nullstilles, for eksempel når brukeren går fra innlogget del til en offentlig side.
+let sisteKjenteSporingsflate: Sporingsflate | undefined = undefined;
 const rolleLyttere = new Set<() => void>();
 
 function varsleRolleLyttere(): void {
@@ -61,18 +85,23 @@ function varsleRolleLyttere(): void {
 
 export function settSporingsRolle(rolle: Rolle): void {
     sporingsRolle = rolle;
-    sporingsRolleAvklart = true;
+    sisteKjenteSporingsflate = hentSporingsflate(rolle);
     varsleRolleLyttere();
 }
 
 export function nullstillSporingsRolle(): void {
     sporingsRolle = 'INGEN_ROLLE';
-    sporingsRolleAvklart = false;
     varsleRolleLyttere();
 }
 
-export function erSporingsRolleAvklart(): boolean {
-    return sporingsRolleAvklart;
+export function hentSisteKjenteSporingsflate(): Sporingsflate | undefined {
+    return sisteKjenteSporingsflate;
+}
+
+// Brukes i tester for å starte fra en ny sideinnlasting.
+export function glemSisteKjenteSporingsflate(): void {
+    sisteKjenteSporingsflate = undefined;
+    varsleRolleLyttere();
 }
 
 export function abonnerPaSporingsRolle(lytter: () => void): () => void {
@@ -98,6 +127,10 @@ export function preInnsending(): BeforeSendAnalytics {
 
         if (typeof nestePayload.referrer === 'string') {
             nestePayload.referrer = maskerSporingsVerdi(nestePayload.referrer);
+        }
+
+        if (typeof nestePayload.title === 'string') {
+            nestePayload.title = maskerSporingsVerdi(nestePayload.title);
         }
 
         const eksisterendeData =
@@ -146,6 +179,10 @@ export function aktiverSporing(): void {
 
 export function erSporingDeaktivert(): boolean {
     return window.localStorage.getItem('sporing.disabled') === '1';
+}
+
+function erProdMiljo(vertnavn: string): boolean {
+    return PROD_VERTER.includes(vertnavn);
 }
 
 function erDevMiljo(vertsnavn: string): boolean {
