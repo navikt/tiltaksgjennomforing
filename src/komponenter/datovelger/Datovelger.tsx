@@ -2,6 +2,7 @@ import { AvtaleContext } from '@/AvtaleProvider';
 import { Avtaleinnhold } from '@/types/avtale';
 import { DateValidationT, DatePicker, useDatepicker } from '@navikt/ds-react';
 import { FunctionComponent, PropsWithChildren, useContext, useState } from 'react';
+import { max, min } from 'date-fns';
 import { datoVedMidnatt, formaterDatoHvisDefinert } from '@/utils/datoUtils';
 import { useAvtaleTilOgFraDato } from './useAvtaleTilOgFraDato';
 
@@ -9,9 +10,12 @@ interface Props {
     datoFelt: keyof Pick<Avtaleinnhold, 'startDato' | 'sluttDato'>;
     label: string;
     readOnly?: boolean;
+    fraDato?: Date;
+    tilDato?: Date;
 }
 
-const Datovelger: FunctionComponent<Props> = ({ label, datoFelt, readOnly }: PropsWithChildren<Props>) => {
+const Datovelger: FunctionComponent<Props> = (props: Props) => {
+    const { label, datoFelt, readOnly, fraDato, tilDato } = props;
     const { avtale, settAvtaleInnholdVerdier } = useContext(AvtaleContext);
 
     const erStartdato = datoFelt === 'startDato';
@@ -34,8 +38,8 @@ const Datovelger: FunctionComponent<Props> = ({ label, datoFelt, readOnly }: Pro
     };
 
     const { datepickerProps, inputProps } = useDatepicker({
-        fromDate: datoVedMidnatt(fromDate),
-        toDate: datoVedMidnatt(toDate),
+        fromDate: datoVedMidnatt(fraDato && fromDate ? max([fraDato, fromDate]) : (fraDato ?? fromDate)),
+        toDate: datoVedMidnatt(tilDato && toDate ? min([tilDato, toDate]) : (tilDato ?? toDate)),
         inputFormat: 'dd.MM.yyyy',
         defaultSelected: avtale.gjeldendeInnhold[datoFelt] ? new Date(avtale.gjeldendeInnhold[datoFelt]!) : undefined,
         onDateChange: (dato) => {

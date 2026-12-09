@@ -215,6 +215,7 @@ const BeslutterTilskuddsPerioder: FunctionComponent = () => {
                                                             </Button>
                                                             <HorizontalSpacer rem={1} />
                                                             <Button
+                                                                disabled={!periode.kanBehandles}
                                                                 variant="secondary"
                                                                 onClick={() => setVisAvslag(true)}
                                                             >

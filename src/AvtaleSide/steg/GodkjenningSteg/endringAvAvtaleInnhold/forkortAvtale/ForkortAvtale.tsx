@@ -8,7 +8,7 @@ import { handterFeil } from '@/utils/apiFeilUtils';
 import { Alert, BodyShort, debounce, Label, Link, Radio, RadioGroup, Textarea } from '@navikt/ds-react';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import BEMHelper from '@/utils/bem';
-import DatovelgerForlengOgForkort from '@/komponenter/datovelger/DatovelgerForlengOgForkort';
+import SkjemaDatovelger from '@/komponenter/datovelger/SkjemaDatovelger';
 import { formaterDato, NORSK_DATO_FORMAT } from '@/utils/datoUtils';
 import './forkortAvtale.less';
 import { addDays } from 'date-fns';
@@ -157,10 +157,10 @@ const ForkortAvtale = () => {
                         name="sluttDato"
                         control={control}
                         render={({ field: { onChange, onBlur, value } }) => (
-                            <DatovelgerForlengOgForkort
-                                legend="Velg ny sluttdato for avtalen"
+                            <SkjemaDatovelger
+                                label="Velg ny sluttdato for avtalen"
                                 value={value}
-                                onChangeHåndtereNyDato={(dato?: string) => {
+                                onChange={(dato?: string) => {
                                     onChange(dato);
                                     onBlur();
                                 }}
