@@ -1,5 +1,5 @@
-import { Alert, BodyShort, ErrorMessage, Heading, Label, Select, TextField } from '@navikt/ds-react';
-import { FunctionComponent, useState } from 'react';
+import { Alert, BodyShort, ErrorMessage, ErrorSummary, Heading, Label, Select, TextField } from '@navikt/ds-react';
+import { FunctionComponent, useEffect, useRef, useState } from 'react';
 import { generatePath, useNavigate, useSearchParams } from 'react-router';
 import TilbakeTilOversiktLenke from '@/AvtaleSide/TilbakeTilOversiktLenke/TilbakeTilOversiktLenke';
 import { useFeatureToggles, useMigreringSkrivebeskyttet } from '@/FeatureToggles';
@@ -35,6 +35,9 @@ const OpprettAvtaleArbeidsgiver: FunctionComponent = () => {
     const [mentorFnr, setMentorFnr] = useState('');
     const [ugyldigAvtaletype, setUgyldigAvtaletype] = useState(false);
     const [valgtTiltaksType, setTiltaksType] = useState<TiltaksType>();
+    const [oppretterForsokt, setOppretterForsokt] = useState(0);
+    const feiloppsummeringRef = useRef<HTMLDivElement>(null);
+    const skalFokusereFeil = useRef(false);
     const navigate = useNavigate();
     const { migreringSkrivebeskyttet, firearigLonnstilskudd } = useFeatureToggles();
     const erSkrivebeskyttet = useMigreringSkrivebeskyttet();
@@ -63,6 +66,8 @@ const OpprettAvtaleArbeidsgiver: FunctionComponent = () => {
     };
 
     const opprettAvtaleKlikk = async () => {
+        setOppretterForsokt((antall) => antall + 1);
+        skalFokusereFeil.current = true;
         let valgtAvtaleType = false;
         let feilDeltakerFNR = '';
         let feilBedriftNr = '';
@@ -111,6 +116,19 @@ const OpprettAvtaleArbeidsgiver: FunctionComponent = () => {
         setDeltakerFnrFeil(feilDeltakerFNR);
     };
 
+    const feilISkjema = [
+        ugyldigAvtaletype && { id: 'tiltakstype', melding: Feilmeldinger.UGYLDIG_AVTALETYPE },
+        deltakerFnrFeil && { id: 'deltakerFnr', melding: deltakerFnrFeil },
+        valgtTiltaksType === 'MENTOR' && mentorFnrFeil && { id: 'mentorFnr', melding: mentorFnrFeil },
+    ].filter((feil) => !!feil);
+
+    useEffect(() => {
+        if (skalFokusereFeil.current && feilISkjema.length > 0) {
+            skalFokusereFeil.current = false;
+            feiloppsummeringRef.current?.focus();
+        }
+    }, [feilISkjema.length]);
+
     const erLonnstilskudd = (type: TiltaksType | undefined) =>
         type !== undefined &&
         ['MIDLERTIDIG_LONNSTILSKUDD', 'VARIG_LONNSTILSKUDD', 'SOMMERJOBB', 'FIREARIG_LONNSTILSKUDD'].includes(type);
@@ -157,6 +175,8 @@ const OpprettAvtaleArbeidsgiver: FunctionComponent = () => {
                     </BodyShort>
                     <VerticalSpacer rem={1} />
                     <Select
+                        id="tiltakstype"
+                        error={ugyldigAvtaletype ? Feilmeldinger.UGYLDIG_AVTALETYPE : undefined}
                         label="Velg type avtale"
                         className={styles.tiltakstypeSelect}
                         hideLabel
@@ -177,7 +197,6 @@ const OpprettAvtaleArbeidsgiver: FunctionComponent = () => {
                                 </option>
                             ))}
                     </Select>
-                    {ugyldigAvtaletype && <ErrorMessage>{Feilmeldinger.UGYLDIG_AVTALETYPE}</ErrorMessage>}
                 </Innholdsboks>
                 <Innholdsboks>
                     <Heading level="2" size="medium">
@@ -192,6 +211,7 @@ const OpprettAvtaleArbeidsgiver: FunctionComponent = () => {
                     )}
                     <VerticalSpacer rem={1} />
                     <TextField
+                        id="deltakerFnr"
                         className={styles.hvemSkalInngaAvtaleInput}
                         label="Deltakers fødselsnummer"
                         value={deltakerFnr}
@@ -217,6 +237,7 @@ const OpprettAvtaleArbeidsgiver: FunctionComponent = () => {
                     {valgtTiltaksType === 'MENTOR' && (
                         <>
                             <TextField
+                                id="mentorFnr"
                                 className="typo-element"
                                 label="Mentors fødselsnummer"
                                 value={mentorFnr}
@@ -246,6 +267,19 @@ const OpprettAvtaleArbeidsgiver: FunctionComponent = () => {
                         </ul>
                     </BodyShort>
                 </Alert>
+
+                {oppretterForsokt > 0 && feilISkjema.length > 0 && (
+                    <ErrorSummary
+                        ref={feiloppsummeringRef}
+                        heading="Du må rette opp disse feilene for å opprette avtalen"
+                    >
+                        {feilISkjema.map((feil) => (
+                            <ErrorSummary.Item key={feil.id} href={`#${feil.id}`}>
+                                {feil.melding}
+                            </ErrorSummary.Item>
+                        ))}
+                    </ErrorSummary>
+                )}
 
                 <div className={styles.knappRad}>
                     <LagreKnapp
