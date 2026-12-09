@@ -36,7 +36,10 @@ export type SettAvtaleInnholdVerdi = <K extends keyof NonNullable<Avtaleinnhold>
     verdi: T[K],
 ) => void;
 
-export type SettFlereAvtaleInnholdVerdier = (endringer: Partial<Avtaleinnhold>, lagre?: boolean) => Avtale | undefined;
+export type SettFlereAvtaleInnholdVerdier = (
+    endringer: Partial<Avtaleinnhold>,
+    lagre?: boolean,
+) => Promise<Avtale | undefined>;
 type SettOgKalkulerBeregningsverdier = (endringer: Partial<Beregningsgrunnlag>) => Promise<void>;
 
 export interface Context {
@@ -135,15 +138,26 @@ const AvtaleProvider: FunctionComponent<PropsWithChildren> = (props) => {
         }
     };
 
-    const settAvtaleInnholdVerdier = (endringer: Partial<Avtaleinnhold>, lagre = false): Avtale | undefined => {
+    const settAvtaleInnholdVerdier = async (
+        endringer: Partial<Avtaleinnhold>,
+        lagre = false,
+    ): Promise<Avtale | undefined> => {
         if (noenHarGodkjentMenIkkeInngått(avtale)) {
             setOpphevGodkjenningerModalIsOpen(true);
         } else {
+            const forrigeAvtale = avtale;
+            const forrigeUlagredeEndringer = ulagredeEndringer;
             const nyAvtale = { ...avtale, gjeldendeInnhold: { ...avtale.gjeldendeInnhold, ...endringer } };
-            setAvtale(nyAvtale);
             setUlagredeEndringer(true);
+            setAvtale(nyAvtale);
             if (lagre) {
-                lagreAvtale(nyAvtale, true);
+                try {
+                    await lagreAvtale(nyAvtale, true);
+                } catch (error) {
+                    setAvtale(forrigeAvtale);
+                    setUlagredeEndringer(forrigeUlagredeEndringer);
+                    throw error;
+                }
             }
             return nyAvtale;
         }
@@ -155,14 +169,14 @@ const AvtaleProvider: FunctionComponent<PropsWithChildren> = (props) => {
         } else {
             try {
                 const nyAvtale = { ...avtale, gjeldendeInnhold: { ...avtale.gjeldendeInnhold, ...endringer } };
-                settAvtaleInnholdVerdier(endringer);
+                await settAvtaleInnholdVerdier(endringer);
 
                 if (avtale.tiltakstype === 'MENTOR') {
                     return;
                 }
 
                 const avtaleEtterDryRun = await RestService.lagreAvtaleDryRun(nyAvtale);
-                settAvtaleInnholdVerdier(avtaleEtterDryRun.gjeldendeInnhold);
+                await settAvtaleInnholdVerdier(avtaleEtterDryRun.gjeldendeInnhold);
             } catch (error: any) {
                 handterFeil(error, visFeilmelding);
             }

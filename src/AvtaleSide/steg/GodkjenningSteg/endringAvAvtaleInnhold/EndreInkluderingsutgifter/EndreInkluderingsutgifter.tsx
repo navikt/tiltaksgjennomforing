@@ -64,7 +64,7 @@ const EndreInkluderingsutgifter: FunctionComponent = () => {
                     <VerticalSpacer rem={2} />
                     {modalApen && (
                         <TilskuddsutgiftSkjema
-                            leggTilTilskuddsutgift={leggTil}
+                            onLagre={leggTil}
                             totalBeløp={total}
                             inkluderingstilskuddSats={avtale.gjeldendeInnhold.inkluderingstilskuddSats}
                             avtaleStartDato={avtale.gjeldendeInnhold.startDato}
@@ -74,12 +74,7 @@ const EndreInkluderingsutgifter: FunctionComponent = () => {
                     <VerticalSpacer rem={2} />
 
                     <div>
-                        <TilskuddsutgiftTabell
-                            utgifter={utgifter}
-                            redigerbar={true}
-                            skalKunneSlette={false}
-                            slett={slett}
-                        />
+                        <TilskuddsutgiftTabell utgifter={utgifter} kanSlette="NYE_UTGIFTER" slett={slett} />
                     </div>
                     <VerticalSpacer rem={2} />
                     <div>
