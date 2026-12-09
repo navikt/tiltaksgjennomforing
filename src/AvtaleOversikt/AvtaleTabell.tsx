@@ -12,7 +12,7 @@ import { ChevronRightIcon } from '@navikt/aksel-icons';
 import { BodyShort, Table } from '@navikt/ds-react';
 import { FunctionComponent, useState } from 'react';
 import MediaQuery from 'react-responsive';
-import { generatePath, useNavigate } from 'react-router';
+import { generatePath, Link, useNavigate } from 'react-router';
 import './AvtaleTabell.less';
 import TaushetserklæringModal from './Taushetserklæring/Taushetserklæring';
 
@@ -63,8 +63,6 @@ const AvtaleTabell: FunctionComponent<{
                             <Table.Row
                                 id={avtale.id}
                                 key={avtale.id}
-                                role="listitem"
-                                aria-labelledby={avtale.id}
                                 onClick={(e) => {
                                     if (
                                         innloggetBruker.rolle === 'MENTOR' &&
@@ -84,18 +82,26 @@ const AvtaleTabell: FunctionComponent<{
                                 <Table.DataCell textSize="small">
                                     <>
                                         {ulestVarsel && (
-                                            <span aria-hidden={!ulestVarsel} className="ulest-varsel-ikon" />
+                                            <span role="img" aria-label="Ulest varsel" className="ulest-varsel-ikon" />
                                         )}
                                         {kunStorForbokstav(tiltakstypeTekstKort[avtale.tiltakstype])}
                                     </>
                                 </Table.DataCell>
                                 <Table.DataCell textSize="small">{avtale?.bedriftNavn || '-'}</Table.DataCell>
                                 <Table.DataCell textSize="small">
-                                    <NavnMedDiskresjonskode
-                                        fornavn={avtale.deltakerFornavn}
-                                        etternavn={avtale.deltakerEtternavn}
-                                        diskresjonskode={avtale.diskresjonskode}
-                                    />
+                                    <Link
+                                        to={{
+                                            pathname: generatePath(Path.AVTALE, { avtaleId: avtale.id }),
+                                            search: window.location.search,
+                                        }}
+                                        onClick={(e) => e.preventDefault()}
+                                    >
+                                        <NavnMedDiskresjonskode
+                                            fornavn={avtale.deltakerFornavn}
+                                            etternavn={avtale.deltakerEtternavn}
+                                            diskresjonskode={avtale.diskresjonskode}
+                                        />
+                                    </Link>
                                 </Table.DataCell>
                                 {innloggetBruker.erNavAnsatt && (
                                     <Table.DataCell textSize="small">
@@ -127,7 +133,7 @@ const AvtaleTabell: FunctionComponent<{
                                 <Table.DataCell>
                                     <ChevronRightIcon
                                         className={cls.element('pil-hoyre')}
-                                        title="a11y-title"
+                                        aria-hidden
                                         fontSize="1.75rem"
                                     />
                                 </Table.DataCell>
