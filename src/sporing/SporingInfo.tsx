@@ -38,13 +38,12 @@ function SporingInfo() {
                 <ReadMore size="small" header="Hva samler vi inn?">
                     <VStack gap="space-8">
                         <BodyShort size="small">
-                            Vi registrerer hvilke sider som blir åpnet, hvilken type side det er, hvilken side du kom
-                            fra og hvilken rolle du er logget inn med. Fødselsnummer og Nav-ident blir fjernet før
-                            dataene sendes, og vi lagrer ikke søkeord eller annet innhold fra adressefeltet.
+                            Vi registrerer hvilke sider som blir åpnet, hvilken type side det er, og hvilken side du kom
+                            fra. Fødselsnummer og NAV-ident lagres ikke.
                         </BodyShort>
                         <BodyShort size="small">
-                            Statistikken brukes til å forbedre løsningen, ikke til å følge med på den enkelte veileder
-                            eller beslutter. Du kan skru den av når du vil. Valget lagres i nettleseren din.
+                            Statistikken brukes til å forbedre løsningen, ikke til å følge med på den enkelte
+                            saksbehandler. Du kan skru den av når du vil. Valget lagres i nettleseren din.
                         </BodyShort>
                     </VStack>
                 </ReadMore>
