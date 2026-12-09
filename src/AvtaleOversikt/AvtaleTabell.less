@@ -6,6 +6,18 @@
 
     tbody tr {
         cursor: pointer;
+        position: relative;
+
+        // Lenken dekker hele raden, og fokusringen vises rundt raden
+        a::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+        }
+        &:focus-within {
+            outline: 3px solid var(--ax-border-focus);
+            outline-offset: -1px;
+        }
         .avtaletabell__pil-hoyre {
             transition:
                 transform 0.2s,
