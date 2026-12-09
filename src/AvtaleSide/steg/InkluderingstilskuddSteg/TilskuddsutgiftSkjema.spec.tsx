@@ -1,12 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { ReactElement } from 'react';
+import { ReactElement, useState } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { endreInkluderingstilskudd } from '@/services/rest-service';
 import { FeatureToggleContext, FeatureToggleProviderInitialState } from '@/FeatureToggles/FeatureToggleProvider';
 import { InnloggetBrukerContext } from '@/InnloggingBoundary/InnloggingBoundary';
 import { Rolle } from '@/types';
 import EndreInkluderingsutgifter from '../GodkjenningSteg/endringAvAvtaleInnhold/EndreInkluderingsutgifter/EndreInkluderingsutgifter';
-import OpprettEnTilskuddsutgift from './OpprettEnTilskuddsutgift';
+import InkluderingstilskuddModal from './InkluderingstilskuddModal';
 import TilskuddsutgiftSkjema, { Props } from './TilskuddsutgiftSkjema';
 
 vi.mock('@/AvtaleProvider', async () => {
@@ -46,7 +46,8 @@ afterEach(() => {
 });
 
 const skjemaProps: Props = {
-    leggTilTilskuddsutgift: vi.fn(),
+    onLagre: vi.fn(),
+    onLukk: vi.fn(),
     totalBeløp: 0,
     inkluderingstilskuddSats: 1000,
     avtaleStartDato: '2025-01-01',
@@ -69,6 +70,25 @@ const renderMedFeatureToggle = (ui: ReactElement, inkluderingstilskuddAvtale = t
             </FeatureToggleContext.Provider>
         </InnloggetBrukerContext.Provider>,
     );
+
+const renderInkluderingstilskuddModal = () => {
+    const ModalWrapper = () => {
+        const [open, setOpen] = useState(true);
+        return open ? (
+            <InkluderingstilskuddModal
+                {...skjemaProps}
+                onLagre={async (utgift) => {
+                    await skjemaProps.onLagre(utgift);
+                }}
+                onLukk={() => {
+                    skjemaProps.onLukk?.();
+                    setOpen(false);
+                }}
+            />
+        ) : null;
+    };
+    return renderMedFeatureToggle(<ModalWrapper />);
+};
 
 const fyllUtSkjema = (beløp = '100', velgKategori = true) => {
     fireEvent.change(screen.getByLabelText('Navn på utgift'), { target: { value: 'Arbeidssko' } });
@@ -100,7 +120,12 @@ describe('TilskuddsutgiftSkjema', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Legg til utgift' }));
 
         await waitFor(() =>
-            expect(skjemaProps.leggTilTilskuddsutgift).toHaveBeenCalledWith('', 100, '', '', '', 'UTSTYR'),
+            expect(skjemaProps.onLagre).toHaveBeenCalledWith({
+                navn: '',
+                beskrivelse: '',
+                beløp: 100,
+                type: 'UTSTYR',
+            }),
         );
     });
 
@@ -110,35 +135,28 @@ describe('TilskuddsutgiftSkjema', () => {
 
         expect(await screen.findByText('Vennligst velg en type utgift')).toBeTruthy();
         expect(screen.getByText('Vennligst oppgi et kostnadsoverslag')).toBeTruthy();
-        expect(skjemaProps.leggTilTilskuddsutgift).not.toHaveBeenCalled();
+        expect(skjemaProps.onLagre).not.toHaveBeenCalled();
     });
 
     it('åpner skjemaet i en modal fra steg og lukker etter lagring', async () => {
-        renderMedFeatureToggle(
-            <OpprettEnTilskuddsutgift {...skjemaProps} setIRedigeringsmodus={vi.fn()} iRegideringsmodus={false} />,
-        );
-        expect(screen.queryByLabelText('Navn på utgift')).toBeNull();
-        fireEvent.click(screen.getByRole('button', { name: 'Legg til utgift' }));
+        renderInkluderingstilskuddModal();
         expect(screen.getAllByRole('dialog')).toHaveLength(1);
         fyllUtSkjema();
         fireEvent.click(screen.getByRole('button', { name: 'Lagre' }));
 
         await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-        expect(skjemaProps.leggTilTilskuddsutgift).toHaveBeenCalledWith(
-            'Arbeidssko',
-            100,
-            'Tilpasset arbeidsplassen',
-            '2025-01-01',
-            '2025-01-31',
-            'UTSTYR',
-        );
+        expect(skjemaProps.onLagre).toHaveBeenCalledWith({
+            navn: 'Arbeidssko',
+            beløp: 100,
+            beskrivelse: 'Tilpasset arbeidsplassen',
+            startdato: '2025-01-01',
+            sluttdato: '2025-01-31',
+            type: 'UTSTYR',
+        });
     });
 
     it('viser knappene i modalens footer utenfor skjemaet og lukker ved avbryt', async () => {
-        renderMedFeatureToggle(
-            <OpprettEnTilskuddsutgift {...skjemaProps} setIRedigeringsmodus={vi.fn()} iRegideringsmodus={false} />,
-        );
-        fireEvent.click(screen.getByRole('button', { name: 'Legg til utgift' }));
+        renderInkluderingstilskuddModal();
 
         const lagre = screen.getByRole('button', { name: 'Lagre' });
         const avbryt = screen.getByRole('button', { name: 'Avbryt' });
@@ -149,7 +167,7 @@ describe('TilskuddsutgiftSkjema', () => {
         fireEvent.click(avbryt);
 
         await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-        expect(skjemaProps.leggTilTilskuddsutgift).not.toHaveBeenCalled();
+        expect(skjemaProps.onLagre).not.toHaveBeenCalled();
     });
 
     it('viser skjemaet direkte i endringsmodalen og holder den åpen til Endre velges', async () => {
@@ -194,7 +212,7 @@ describe('TilskuddsutgiftSkjema', () => {
 
         await waitFor(() => expect((screen.getByLabelText('Navn på utgift') as HTMLInputElement).value).toBe(''));
         expect((screen.getByLabelText('Beløp inntil') as HTMLInputElement).value).toBe('');
-        expect(skjemaProps.leggTilTilskuddsutgift).not.toHaveBeenCalled();
+        expect(skjemaProps.onLagre).not.toHaveBeenCalled();
     });
 
     it.each(['100,50', '100.50'])('avviser desimalbeløpet %s med heltallsfeil', async (beløp) => {
@@ -203,7 +221,7 @@ describe('TilskuddsutgiftSkjema', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Legg til utgift' }));
 
         expect(await screen.findByText('Beløp inntil må være et heltall')).toBeTruthy();
-        expect(skjemaProps.leggTilTilskuddsutgift).not.toHaveBeenCalled();
+        expect(skjemaProps.onLagre).not.toHaveBeenCalled();
     });
 
     it('avviser beløp over gjenværende sats og godtar den nøyaktige grensen', async () => {
@@ -212,7 +230,7 @@ describe('TilskuddsutgiftSkjema', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Legg til utgift' }));
 
         expect(await screen.findByText(/Det totale beløpet overskrider/)).toBeTruthy();
-        expect(skjemaProps.leggTilTilskuddsutgift).not.toHaveBeenCalled();
+        expect(skjemaProps.onLagre).not.toHaveBeenCalled();
 
         const input = screen.getByLabelText('Beløp inntil');
         fireEvent.change(input, { target: { value: '100' } });
@@ -220,14 +238,14 @@ describe('TilskuddsutgiftSkjema', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Legg til utgift' }));
 
         await waitFor(() =>
-            expect(skjemaProps.leggTilTilskuddsutgift).toHaveBeenCalledWith(
-                'Arbeidssko',
-                100,
-                'Tilpasset arbeidsplassen',
-                '2025-01-01',
-                '2025-01-31',
-                'UTSTYR',
-            ),
+            expect(skjemaProps.onLagre).toHaveBeenCalledWith({
+                navn: 'Arbeidssko',
+                beløp: 100,
+                beskrivelse: 'Tilpasset arbeidsplassen',
+                startdato: '2025-01-01',
+                sluttdato: '2025-01-31',
+                type: 'UTSTYR',
+            }),
         );
     });
 
@@ -239,14 +257,14 @@ describe('TilskuddsutgiftSkjema', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Legg til utgift' }));
 
         await waitFor(() =>
-            expect(skjemaProps.leggTilTilskuddsutgift).toHaveBeenCalledWith(
-                'Arbeidssko',
-                100,
-                'Tilpasset arbeidsplassen',
-                '2025-01-01',
-                '2025-01-31',
-                undefined,
-            ),
+            expect(skjemaProps.onLagre).toHaveBeenCalledWith({
+                navn: 'Arbeidssko',
+                beløp: 100,
+                beskrivelse: 'Tilpasset arbeidsplassen',
+                startdato: '2025-01-01',
+                sluttdato: '2025-01-31',
+                type: undefined,
+            }),
         );
     });
 });

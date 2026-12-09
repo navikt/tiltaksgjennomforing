@@ -20,7 +20,7 @@ const InkluderingstilskuddOppsummering: FunctionComponent<InkluderingsInnhold> =
             <VerticalSpacer rem={2} />
             {props.inkluderingstilskuddsutgift.length > 0 ? (
                 <div>
-                    <TilskuddsutgiftTabell utgifter={props.inkluderingstilskuddsutgift} redigerbar={false} />
+                    <TilskuddsutgiftTabell utgifter={props.inkluderingstilskuddsutgift} />
                     <div className={style.kostnadsoverslagContainer}>
                         <VisueltDisabledInputFelt
                             label="Totalt kostnadsoverslag"

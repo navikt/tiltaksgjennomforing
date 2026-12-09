@@ -27,15 +27,7 @@ const lagSkjema = (inkluderingstilskuddSats: number, totalBeløp: number) =>
     });
 
 const TilskuddsutgiftSkjemaGammel = (props: Props) => {
-    const {
-        leggTilTilskuddsutgift,
-        totalBeløp,
-        inkluderingstilskuddSats,
-        onLagret,
-        onAvbryt,
-        lagretekst = 'Legg til utgift',
-        children,
-    } = props;
+    const { totalBeløp, inkluderingstilskuddSats, onLagre, onLukk, lagretekst = 'Legg til utgift', children } = props;
 
     const formId = useId();
     const schema = lagSkjema(inkluderingstilskuddSats, totalBeløp);
@@ -45,9 +37,9 @@ const TilskuddsutgiftSkjemaGammel = (props: Props) => {
 
     const [onSubmit, lagreKnappProps] = useLagreKnapp(async () => {
         const { type, beløp } = schema.parse(getValues());
-        await leggTilTilskuddsutgift('', beløp, '', '', '', type);
+        await onLagre({ navn: '', beskrivelse: '', beløp, type });
         reset();
-        onLagret?.();
+        onLukk?.();
     });
 
     const knappestorrelse = children ? 'medium' : 'small';
@@ -99,7 +91,7 @@ const TilskuddsutgiftSkjemaGammel = (props: Props) => {
                 variant="secondary"
                 onClick={() => {
                     reset();
-                    onAvbryt?.();
+                    onLukk?.();
                 }}
             >
                 Avbryt
