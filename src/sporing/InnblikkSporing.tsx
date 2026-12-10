@@ -4,19 +4,24 @@ import {
     preInnsending,
     hentGjeldendeSamtykke,
     hentSporingsSkriptUrl,
-    hentSporingsID,
     SPORING_SCRIPT_ID,
     SPORING_ORIGIN,
     deaktiverSporing,
     aktiverSporing,
     abonnerPaSporingsRolle,
-    erSporingsRolleAvklart,
     erOffentligSide,
+    hentSporingsflate,
+    hentNettstedId,
+    hentSporingsRolle,
+    hentSisteKjenteSporingsflate,
 } from './sporing';
+import { useInternSporingAktiv } from './internSporingsvalg';
 
 function InnblikkSporing() {
     const [harGittSamtykke, setHarGittSamtykke] = useState(false);
-    const rolleAvklart = useSyncExternalStore(abonnerPaSporingsRolle, erSporingsRolleAvklart);
+    const rolle = useSyncExternalStore(abonnerPaSporingsRolle, hentSporingsRolle);
+    const internSporingAktiv = useInternSporingAktiv();
+    const sisteKjenteFlate = useSyncExternalStore(abonnerPaSporingsRolle, hentSisteKjenteSporingsflate);
 
     useEffect(() => {
         let aktiv = true;
@@ -50,18 +55,24 @@ function InnblikkSporing() {
     }, []);
 
     useEffect(() => {
-        if (!harGittSamtykke) {
+        const vertnavn = window.location.hostname;
+        // Når brukeren går fra innlogget del til en offentlig side, blir rollen ukjent.
+        // Da bruker vi siste kjente flate, slik at sporingsvalget for flaten fortsatt gjelder.
+        const flate = sisteKjenteFlate ?? hentSporingsflate(rolle);
+        // Ekstern flate bruker samtykke fra nav.no-dekoratøren. Intern flate bruker eget sporingsvalg.
+        const sporingTillatt = flate === 'intern' ? internSporingAktiv : harGittSamtykke;
+
+        if (!sporingTillatt) {
             deaktiverSporing();
             return;
         }
 
-        // Vent med å laste skriptet til rollen er kjent, slik at første sidevisning får riktig rolle.
-        if (!rolleAvklart && !erOffentligSide(window.location.pathname)) {
+        // Ved første innlasting venter vi med skriptet til rollen er kjent, slik at første sidevisning får riktig rolle.
+        if (!sisteKjenteFlate && !erOffentligSide(window.location.pathname)) {
             return;
         }
 
-        const vertnavn = window.location.hostname;
-        const nettstedsId = hentSporingsID(vertnavn);
+        const nettstedsId = hentNettstedId(vertnavn, flate);
         const skriptUrl = hentSporingsSkriptUrl(vertnavn);
 
         aktiverSporing();
@@ -89,7 +100,7 @@ function InnblikkSporing() {
         skript.setAttribute('data-before-send', 'beforeSendAnalytics');
         skript.setAttribute('data-tag', SPORING_ORIGIN);
         document.head.appendChild(skript);
-    }, [harGittSamtykke, rolleAvklart]);
+    }, [harGittSamtykke, rolle, sisteKjenteFlate, internSporingAktiv]);
 
     useEffect(() => {
         return () => {
