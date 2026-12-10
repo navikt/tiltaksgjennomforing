@@ -80,8 +80,8 @@ const TilskuddsutgiftTabell: FunctionComponent<Props> = (props) => {
                                 {!utgift.type && rolle === 'VEILEDER' && <Tag variant="warning">Ikke satt</Tag>}
                                 {!utgift.type && rolle !== 'VEILEDER' && 'Settes av veileder'}
                             </Table.DataCell>
-                            {kanRedigieres && (
-                                <Table.DataCell align="center">
+                            <Table.DataCell align="center">
+                                {(kanSlette(utgift) || kanEndre(utgift)) && (
                                     <ActionMenu>
                                         <ActionMenu.Trigger>
                                             <Button
@@ -106,8 +106,8 @@ const TilskuddsutgiftTabell: FunctionComponent<Props> = (props) => {
                                             )}
                                         </ActionMenu.Content>
                                     </ActionMenu>
-                                </Table.DataCell>
-                            )}
+                                )}
+                            </Table.DataCell>
                         </Table.ExpandableRow>
                     ) : (
                         <Table.Row key={radnøkkel(utgift)}>
@@ -119,19 +119,17 @@ const TilskuddsutgiftTabell: FunctionComponent<Props> = (props) => {
                                     <Tag variant="warning">Ikke satt</Tag>
                                 )}
                             </Table.DataCell>
-                            {!!props.kanSlette && (
-                                <Table.DataCell align="center">
-                                    {kanSlette(utgift) && (
-                                        <HStack justify="center">
-                                            <KnappMedIkon
-                                                onClick={() => props.slett?.(utgift)}
-                                                label="Slett"
-                                                ikonType="soppelkasse"
-                                            />
-                                        </HStack>
-                                    )}
-                                </Table.DataCell>
-                            )}
+                            <Table.DataCell align="center">
+                                {kanSlette(utgift) && (
+                                    <HStack justify="center">
+                                        <KnappMedIkon
+                                            onClick={() => props.slett?.(utgift)}
+                                            label="Slett"
+                                            ikonType="soppelkasse"
+                                        />
+                                    </HStack>
+                                )}
+                            </Table.DataCell>
                         </Table.Row>
                     ),
                 )}
