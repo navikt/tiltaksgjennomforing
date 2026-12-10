@@ -55,11 +55,12 @@ export type Feilkode =
     | 'INKLUDERINGSTILSKUDD_PERIODE_PAA_TVERS_AV_AAR'
     | 'INKLUDERINGSTILSKUDD_PERIODE_UTGIFT_MANGLER_DATO'
     | 'INKLUDERINGSTILSKUDD_UTGIFT_MANGLER_TILSKUDDSPERIODE'
+    | 'INKLUDERINGSTILSKUDD_UTGIFT_MANGLER_TYPE'
     | 'KAN_IKKE_ENDRE'
     | 'KAN_IKKE_ENDRE_ANNULLERT_AVTALE'
     | 'KAN_IKKE_ENDRE_ARENA_MIGRERINGSDATO_INNGAATT_AVTALE'
     | 'KAN_IKKE_ENDRE_FEIL_TILTAKSTYPE'
-    | 'KAN_IKKE_ENDRE_INKLUDERINGSTILSKUDD_IKKE_BELOP_ELLER_TYPE'
+    | 'KAN_IKKE_ENDRE_INKLUDERINGSTILSKUDD_MANGLER_DATA'
     | 'KAN_IKKE_ENDRE_INKLUDERINGSTILSKUDD_IKKE_INNGAATT_AVTALE'
     | 'KAN_IKKE_ENDRE_INKLUDERINGSTILSKUDD_TOM_LISTE'
     | 'KAN_IKKE_ENDRE_KID_OG_KONTONUMMER_GRUNN_IKKE_GODKJENT_AVTALE'
@@ -221,12 +222,14 @@ export const Feilmeldinger: { [key in Feilkode]: string } = {
     INKLUDERINGSTILSKUDD_PERIODE_UTGIFT_MANGLER_DATO: 'Utgiften mangler start- og/eller sluttdato',
     INKLUDERINGSTILSKUDD_UTGIFT_MANGLER_TILSKUDDSPERIODE:
         'Kan ikke godkjenne avtalen. Noen utgifter mangler tilskuddsperiode.',
+    INKLUDERINGSTILSKUDD_UTGIFT_MANGLER_TYPE: 'Du må sette utgiftstype på alle utgiftene før du kan godkjenne avtalen',
     KAN_IKKE_ENDRE: 'Kan ikke endre avtale.',
     KAN_IKKE_ENDRE_ANNULLERT_AVTALE: 'Kan ikke endre en annullert avtale',
     KAN_IKKE_ENDRE_ARENA_MIGRERINGSDATO_INNGAATT_AVTALE:
         'Avtalen er inngått. Arena-migreringsdato kan derfor ikke endres. Annuller og opprett avtalen på nytt.',
     KAN_IKKE_ENDRE_FEIL_TILTAKSTYPE: 'Denne handlingen er ikke tilgjengelig for denne avtaletypen',
-    KAN_IKKE_ENDRE_INKLUDERINGSTILSKUDD_IKKE_BELOP_ELLER_TYPE: 'Inkluderingstilskudd må ha både beløp og type',
+    KAN_IKKE_ENDRE_INKLUDERINGSTILSKUDD_MANGLER_DATA:
+        'Inkluderingstilskuddutgift mangler en eller flere felter (beløp, type, dato, navn eller beskrivelse)',
     KAN_IKKE_ENDRE_INKLUDERINGSTILSKUDD_IKKE_INNGAATT_AVTALE:
         'Inkluderingstilskudd kan kun endres på en inngått avtale',
     KAN_IKKE_ENDRE_INKLUDERINGSTILSKUDD_TOM_LISTE: 'Du må ha minst ett tilskudd',

@@ -2,9 +2,10 @@ import KnappMedIkon from '@/komponenter/KnappMedIkon/KnappMedIkon';
 import { inkluderingstilskuddtypeTekst } from '@/messages';
 import { Inkluderingstilskuddsutgift } from '@/types/avtale';
 import { formaterPenger } from '@/utils';
-import { HStack, Table } from '@navikt/ds-react';
+import { HStack, Table, Tag } from '@navikt/ds-react';
 import React, { FunctionComponent } from 'react';
 import { useFeatureToggles } from '@/FeatureToggles';
+import { useInnloggetBruker } from '@/InnloggingBoundary/InnloggingBoundary';
 
 type Props = {
     utgifter: Inkluderingstilskuddsutgift[];
@@ -31,6 +32,7 @@ const radnøkkel = (utgift: Inkluderingstilskuddsutgift): string => {
 
 const TilskuddsutgiftTabell: FunctionComponent<Props> = (props) => {
     const { inkluderingstilskuddAvtale } = useFeatureToggles();
+    const { rolle } = useInnloggetBruker();
 
     if (props.utgifter.length === 0) {
         return null;
@@ -81,13 +83,25 @@ const TilskuddsutgiftTabell: FunctionComponent<Props> = (props) => {
                         <Table.ExpandableRow key={radnøkkel(utgift)} content={utgift.beskrivelse}>
                             <Table.DataCell>{utgift.navn}</Table.DataCell>
                             <Table.DataCell align="right">{formaterPenger(utgift.beløp)}</Table.DataCell>
-                            <Table.DataCell align="center">{inkluderingstilskuddtypeTekst[utgift.type]}</Table.DataCell>
+                            <Table.DataCell align="center">
+                                {utgift.type && inkluderingstilskuddtypeTekst[utgift.type]}
+                                {!utgift.type && rolle === 'VEILEDER' && <Tag variant="warning">Ikke satt</Tag>}
+                                {!utgift.type && rolle !== 'VEILEDER' && (
+                                    <Tag variant="warning">Settes av veileder</Tag>
+                                )}
+                            </Table.DataCell>
                             {sletteCelle}
                         </Table.ExpandableRow>
                     ) : (
                         <Table.Row key={radnøkkel(utgift)}>
                             <Table.DataCell align="right">{formaterPenger(utgift.beløp)}</Table.DataCell>
-                            <Table.DataCell align="center">{inkluderingstilskuddtypeTekst[utgift.type]}</Table.DataCell>
+                            <Table.DataCell align="center">
+                                {utgift.type ? (
+                                    inkluderingstilskuddtypeTekst[utgift.type]
+                                ) : (
+                                    <Tag variant="warning">Ikke satt</Tag>
+                                )}
+                            </Table.DataCell>
                             {sletteCelle}
                         </Table.Row>
                     );

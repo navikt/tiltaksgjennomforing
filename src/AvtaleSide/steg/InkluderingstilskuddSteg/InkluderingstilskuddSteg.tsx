@@ -32,9 +32,9 @@ const InkluderingstilskuddSteg: FunctionComponent = () => {
         navn: string,
         beløp: number,
         beskrivelse: string,
-        type: InkluderingstilskuddsutgiftType,
         startdato: string,
         sluttdato: string,
+        type?: InkluderingstilskuddsutgiftType,
     ) =>
         settAvtaleInnholdVerdier(
             {
@@ -43,9 +43,9 @@ const InkluderingstilskuddSteg: FunctionComponent = () => {
                     navn,
                     beløp,
                     beskrivelse,
-                    type,
                     startdato,
                     sluttdato,
+                    type,
                 ),
             },
             true,
