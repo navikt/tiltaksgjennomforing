@@ -127,7 +127,7 @@ const OpprettAvtaleArbeidsgiver: FunctionComponent = () => {
             skalFokusereFeil.current = false;
             feiloppsummeringRef.current?.focus();
         }
-    }, [feilISkjema.length]);
+    }, [feilISkjema.length, oppretterForsokt]);
 
     const erLonnstilskudd = (type: TiltaksType | undefined) =>
         type !== undefined &&

@@ -94,7 +94,17 @@ const AvtaleTabell: FunctionComponent<{
                                             pathname: generatePath(Path.AVTALE, { avtaleId: avtale.id }),
                                             search: window.location.search,
                                         }}
-                                        onClick={(e) => e.preventDefault()}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            if (
+                                                innloggetBruker.rolle === 'MENTOR' &&
+                                                avtale.tiltakstype === 'MENTOR' &&
+                                                !avtale.erGodkjentTaushetserklæringAvMentor
+                                            ) {
+                                                e.preventDefault();
+                                                setVisTaushetserklæringForAvtaleId(avtale.id);
+                                            }
+                                        }}
                                     >
                                         <NavnMedDiskresjonskode
                                             fornavn={avtale.deltakerFornavn}
