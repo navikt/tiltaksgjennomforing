@@ -1,10 +1,14 @@
+import { AvtaleContext } from '@/AvtaleProvider';
+import EtikettStatus from '@/BeslutterSide/EtikettStatus';
+import { useFeatureToggles } from '@/FeatureToggles';
 import KnappMedIkon from '@/komponenter/KnappMedIkon/KnappMedIkon';
 import { inkluderingstilskuddtypeTekst } from '@/messages';
 import { Inkluderingstilskuddsutgift } from '@/types/avtale';
 import { formaterPenger } from '@/utils';
-import { HStack, Table } from '@navikt/ds-react';
-import React, { FunctionComponent } from 'react';
-import { useFeatureToggles } from '@/FeatureToggles';
+import { formaterPeriode } from '@/utils/datoUtils';
+import { BodyShort, HStack, Label, Table, VStack } from '@navikt/ds-react';
+import { TableDataCell } from '@navikt/ds-react/Table';
+import { FunctionComponent, useContext } from 'react';
 
 type Props = {
     utgifter: Inkluderingstilskuddsutgift[];
@@ -31,6 +35,7 @@ const radnøkkel = (utgift: Inkluderingstilskuddsutgift): string => {
 
 const TilskuddsutgiftTabell: FunctionComponent<Props> = (props) => {
     const { inkluderingstilskuddAvtale } = useFeatureToggles();
+    const avtaleContext = useContext(AvtaleContext);
 
     if (props.utgifter.length === 0) {
         return null;
@@ -49,15 +54,18 @@ const TilskuddsutgiftTabell: FunctionComponent<Props> = (props) => {
                             <Table.HeaderCell scope="col">Navn</Table.HeaderCell>
                         </>
                     )}
-                    <Table.HeaderCell align="right" scope="col">
-                        Pris inntil
+                    <Table.HeaderCell align="left" scope="col">
+                        Tilskudd inntil
                     </Table.HeaderCell>
-                    <Table.HeaderCell align="center" scope="col">
-                        Type kostnad
-                    </Table.HeaderCell>
-                    {props.redigerbar && (
-                        <Table.HeaderCell align="center" scope="col">
-                            Handling
+                    {!inkluderingstilskuddAvtale && (
+                        <Table.HeaderCell align="left" scope="col">
+                            Type kostnad
+                        </Table.HeaderCell>
+                    )}
+                    {props.redigerbar && <Table.HeaderCell align="left" scope="col" />}
+                    {avtaleContext.avtale.godkjentAvVeileder && (
+                        <Table.HeaderCell align="left" scope="col">
+                            Status
                         </Table.HeaderCell>
                     )}
                 </Table.Row>
@@ -65,9 +73,9 @@ const TilskuddsutgiftTabell: FunctionComponent<Props> = (props) => {
             <Table.Body>
                 {props.utgifter.map((utgift) => {
                     const sletteCelle = props.redigerbar && (
-                        <Table.DataCell align="center">
+                        <Table.DataCell align="left">
                             {kanUtgiftSlettes(utgift) && (
-                                <HStack justify="center">
+                                <HStack justify="left">
                                     <KnappMedIkon
                                         onClick={() => props.slett?.(utgift)}
                                         label="Slett"
@@ -77,17 +85,42 @@ const TilskuddsutgiftTabell: FunctionComponent<Props> = (props) => {
                             )}
                         </Table.DataCell>
                     );
-                    return inkluderingstilskuddAvtale ? (
-                        <Table.ExpandableRow key={radnøkkel(utgift)} content={utgift.beskrivelse}>
+                    return inkluderingstilskuddAvtale ? ( // Toggle på
+                        <Table.ExpandableRow
+                            defaultOpen
+                            key={radnøkkel(utgift)}
+                            content={
+                                <VStack gap="space-20">
+                                    <div>
+                                        <Label>Utgiftsperiode</Label>
+                                        <BodyShort>{formaterPeriode(utgift.startdato!!, utgift.sluttdato!!)}</BodyShort>
+                                    </div>
+                                    <div>
+                                        <Label>Kategori</Label>
+                                        <BodyShort>{inkluderingstilskuddtypeTekst[utgift.type]}</BodyShort>
+                                    </div>
+                                    <div>
+                                        <Label>Beskrivelse</Label>
+                                        <BodyShort>{utgift.beskrivelse}</BodyShort>
+                                    </div>
+                                </VStack>
+                            }
+                        >
                             <Table.DataCell>{utgift.navn}</Table.DataCell>
-                            <Table.DataCell align="right">{formaterPenger(utgift.beløp)}</Table.DataCell>
-                            <Table.DataCell align="center">{inkluderingstilskuddtypeTekst[utgift.type]}</Table.DataCell>
+                            <Table.DataCell align="left">{formaterPenger(utgift.beløp)}</Table.DataCell>
+                            {/* <Table.DataCell align="left">{inkluderingstilskuddtypeTekst[utgift.type]}</Table.DataCell> */}
                             {sletteCelle}
+                            {avtaleContext.avtale.godkjentAvVeileder && (
+                                <TableDataCell align="left">
+                                    <EtikettStatus tilskuddsperiodestatus={utgift.tilskuddperiode.status} />
+                                </TableDataCell>
+                            )}
                         </Table.ExpandableRow>
                     ) : (
+                        // Toggle
                         <Table.Row key={radnøkkel(utgift)}>
-                            <Table.DataCell align="right">{formaterPenger(utgift.beløp)}</Table.DataCell>
-                            <Table.DataCell align="center">{inkluderingstilskuddtypeTekst[utgift.type]}</Table.DataCell>
+                            <Table.DataCell align="left">{formaterPenger(utgift.beløp)}</Table.DataCell>
+                            <Table.DataCell align="left">{inkluderingstilskuddtypeTekst[utgift.type]}</Table.DataCell>
                             {sletteCelle}
                         </Table.Row>
                     );

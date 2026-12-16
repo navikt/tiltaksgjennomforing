@@ -1,20 +1,19 @@
 import { AvtaleContext, Context } from '@/AvtaleProvider';
+import TilskuddsperiodeReturModal from '@/BeslutterSide/beslutterPanel/TilskuddsperiodeVisAvslag';
+import { Periode, TilskuddsperiodeContext } from '@/BeslutterSide/BeslutterSide';
+import BeslutterTilskuddsperiodeBekreftelseModal from '@/BeslutterSide/beslutterTilskuddsperioder/BeslutterTilskuddsperiodeBekreftelseModal';
+import HorizontalSpacer from '@/komponenter/layout/HorizontalSpacer';
+import { tilskuddsperiodeReturÅrsakTekst } from '@/messages';
+import { Returårsaker, TilskuddsPeriode } from '@/types/avtale';
+import { formaterPenger, formaterProsent, IKKE_NOE_BELOP_TEGN } from '@/utils';
+import BEMHelper from '@/utils/bem';
 import { formaterDato, formaterPeriode, NORSK_DATO_FORMAT, NORSK_DATO_FORMAT_FULL } from '@/utils/datoUtils';
-import { formaterProsent } from '@/utils';
-import { formaterPenger, IKKE_NOE_BELOP_TEGN } from '@/utils';
+import { erNil } from '@/utils/predicates';
+import { BodyShort, Button, Heading } from '@navikt/ds-react';
+import { addDays, addMonths, isWithinInterval } from 'date-fns';
 import React, { FunctionComponent, useContext, useEffect, useRef, useState } from 'react';
 import EtikettStatus from '../EtikettStatus';
-import BEMHelper from '@/utils/bem';
 import './beslutterTilskuddsperioder.less';
-import { BodyShort, Button, Heading } from '@navikt/ds-react';
-import HorizontalSpacer from '@/komponenter/layout/HorizontalSpacer';
-import { Periode, TilskuddsperiodeContext } from '@/BeslutterSide/BeslutterSide';
-import { Returårsaker, TilskuddsPeriode } from '@/types/avtale';
-import { tilskuddsperiodeReturÅrsakTekst } from '@/messages';
-import TilskuddsperiodeReturModal from '@/BeslutterSide/beslutterPanel/TilskuddsperiodeVisAvslag';
-import { addDays, addMonths, isWithinInterval } from 'date-fns';
-import { erNil } from '@/utils/predicates';
-import BeslutterTilskuddsperiodeBekreftelseModal from '@/BeslutterSide/beslutterTilskuddsperioder/BeslutterTilskuddsperiodeBekreftelseModal';
 
 const STATUS_SOM_KAN_BEHANDLES = ['OPPFØLGING_KREVES', 'UBEHANDLET'];
 
@@ -103,10 +102,13 @@ const BeslutterTilskuddsPerioder: FunctionComponent = () => {
 
     const currentFilter = () => {
         if (!gjeldendeTilskuddsperiode) return [];
-        return avtale.tilskuddPeriode.filter(
-            (tilskuddPeriode) =>
-                tilskuddPeriode.startDato >= firstStartdato && tilskuddPeriode.startDato <= lastStartdato,
-        );
+        // Inkluderingstilskudd har datoer som avviker fra rekkefølgen til løpenummerne...
+        return avtale.tiltakstype === 'INKLUDERINGSTILSKUDD'
+            ? avtale.tilskuddPeriode
+            : avtale.tilskuddPeriode.filter(
+                  (tilskuddPeriode) =>
+                      tilskuddPeriode.startDato >= firstStartdato && tilskuddPeriode.startDato <= lastStartdato,
+              );
     };
 
     // Tilskuddsperioder som er etter en oppfølgingsfrist er låst inntil veileder har utført oppfølging.
@@ -231,26 +233,28 @@ const BeslutterTilskuddsPerioder: FunctionComponent = () => {
                         })}
                     </tbody>
                 </table>
-                <div style={{ display: 'flex', justifyContent: 'space-around', gap: '30px' }}>
-                    <Button
-                        variant="secondary"
-                        onClick={() => {
-                            currentFilter();
-                            setFirstStartdato(formaterDato(addMonths(firstStartdato, -3), 'yyyy-MM-dd'));
-                        }}
-                    >
-                        Se tilskudd tilbake i tid
-                    </Button>
-                    <Button
-                        variant="secondary"
-                        onClick={() => {
-                            setLastStartdato(formaterDato(addMonths(lastStartdato, 3), 'yyyy-MM-dd'));
-                            currentFilter();
-                        }}
-                    >
-                        Se tilskudd frem i tid
-                    </Button>
-                </div>
+                {avtale.tiltakstype !== 'INKLUDERINGSTILSKUDD' && (
+                    <div style={{ display: 'flex', justifyContent: 'space-around', gap: '30px' }}>
+                        <Button
+                            variant="secondary"
+                            onClick={() => {
+                                currentFilter();
+                                setFirstStartdato(formaterDato(addMonths(firstStartdato, -3), 'yyyy-MM-dd'));
+                            }}
+                        >
+                            Se tilskudd tilbake i tid
+                        </Button>
+                        <Button
+                            variant="secondary"
+                            onClick={() => {
+                                setLastStartdato(formaterDato(addMonths(lastStartdato, 3), 'yyyy-MM-dd'));
+                                currentFilter();
+                            }}
+                        >
+                            Se tilskudd frem i tid
+                        </Button>
+                    </div>
+                )}
             </div>
             <TilskuddsperiodeReturModal tiltakstype={avtale.tiltakstype} />
             {godkjennModalÅpen && (

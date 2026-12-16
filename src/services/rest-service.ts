@@ -28,10 +28,10 @@ import {
     Varighet,
 } from '@/types/avtale';
 import { ApiError, AutentiseringError, FeilkodeError, IkkeFunnetError, IkkeTilgangError } from '@/types/errors';
+import { Feilkode } from '@/types/feilkode';
 import { Hendelse } from '@/types/hendelse';
 import { InnloggetBruker, Rolle } from '@/types/innlogget-bruker';
 import { Varsel } from '@/types/varsel';
-import { Feilkode } from '@/types/feilkode';
 
 const api = axios.create({
     baseURL: '/tiltaksgjennomforing/api',
@@ -602,6 +602,35 @@ export const endreInkluderingstilskudd = async (
         {
             inkluderingstilskuddsutgift: inkluderingstilskuddutgifter,
         },
+        {
+            headers: {
+                'If-Unmodified-Since': avtale.sistEndret,
+            },
+        },
+    );
+    await mutate(`/avtaler/${avtale.id}/versjoner`);
+};
+
+export const slettInkluderingstilskuddUtgift = async (
+    avtale: Avtale,
+    inkluderingstilskuddsutgift: Inkluderingstilskuddsutgift[],
+): Promise<void> => {
+    await api.delete(`/avtaler/${avtale.id}/inkluderingstilskuddutgift`, {
+        data: { inkluderingstilskuddsutgift },
+        headers: {
+            'If-Unmodified-Since': avtale.sistEndret,
+        },
+    });
+    await mutate(`/avtaler/${avtale.id}/versjoner`);
+};
+
+export const leggeTilInkluderingstilskuddUtgift = async (
+    avtale: Avtale,
+    inkluderingstilskuddsutgift: Inkluderingstilskuddsutgift[],
+): Promise<void> => {
+    await api.post(
+        `/avtaler/${avtale.id}/inkluderingstilskuddutgift`,
+        { inkluderingstilskuddsutgift },
         {
             headers: {
                 'If-Unmodified-Since': avtale.sistEndret,

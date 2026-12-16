@@ -1,8 +1,8 @@
 import { Filtrering } from '@/AvtaleOversikt/Filtrering/filtrering';
 import { Diskresjonskode } from '@/types/diskresjon';
+import { Innsatsgruppe } from '@/types/innsatsgruppe';
 import { Nettressurs } from '@/types/nettressurs';
 import { Maalkategori } from './maalkategorier';
-import { Innsatsgruppe } from '@/types/innsatsgruppe';
 
 export type Avtale = Annullering &
     Readonly<AvtaleMetadata> &
@@ -451,6 +451,10 @@ export interface Inkluderingstilskuddsutgift {
     tidspunktLagtTil?: string;
     startdato?: string;
     sluttdato?: string;
+    tilskuddperiode: {
+        status: TilskuddPeriodeStatus;
+        refusjonStatus: TilskuddPeriodeRefusjonStatus;
+    };
 }
 
 export interface AlleredeRegistrertAvtale {

@@ -1,27 +1,28 @@
 import { AvtaleContext } from '@/AvtaleProvider';
 import AnnullerAvtalen from '@/AvtaleSide/AnnullerAvtalen/AnnullerAvtalen';
+import OppdaterInnsatsgruppe from '@/AvtaleSide/OppdaterInnsatsgruppe';
 import OvertaAvtalen from '@/AvtaleSide/OvertaAvtalen/OvertaAvtalen';
+import EndreKidOgKontonummer from '@/AvtaleSide/steg/GodkjenningSteg/endringAvAvtaleInnhold/endre-kid-og-kontoummer';
 import EndreInkluderingsutgifter from '@/AvtaleSide/steg/GodkjenningSteg/endringAvAvtaleInnhold/EndreInkluderingsutgifter/EndreInkluderingsutgifter';
 import EndreOmMentor from '@/AvtaleSide/steg/GodkjenningSteg/endringAvAvtaleInnhold/EndreOmMentor/EndreOmMentor';
 import EndreTilskuddsberegning from '@/AvtaleSide/steg/GodkjenningSteg/endringAvAvtaleInnhold/endreTilskudd/EndreTilskuddsberegning';
+import EndreTilskuddsberegningForMentor from '@/AvtaleSide/steg/GodkjenningSteg/endringAvAvtaleInnhold/endreTilskuddsberegningForMentor/EndreTilskuddsberegningForMentor';
 import ForkortAvtale from '@/AvtaleSide/steg/GodkjenningSteg/endringAvAvtaleInnhold/forkortAvtale/ForkortAvtale';
 import ForlengAvtale from '@/AvtaleSide/steg/GodkjenningSteg/endringAvAvtaleInnhold/forlengAvtale/ForlengAvtale';
 import Varsellogg from '@/AvtaleSide/Varsellogg/Varsellogg';
+import { useMigreringSkrivebeskyttet } from '@/FeatureToggles';
 import { InnloggetBrukerContext } from '@/InnloggingBoundary/InnloggingBoundary';
 import React, { useContext } from 'react';
 import DelLenkeTilAvtalen from '../DelLenkeTilAvtalen/DelLenkeTilAvtalen';
 import OppdaterOppfølgingEnhet from '../OppdaterOppfølgingsenhet/OppdaterOppfølgingsenhet';
 import SendTilbakeTilBeslutterUendret from '../SendTilbakeTilBeslutterUendret/SendTilbakeTilBeslutterUendret';
+import FjernInkluderingsutgifter from '../steg/GodkjenningSteg/endringAvAvtaleInnhold/EndreInkluderingsutgifter/FjernInkluderingsutgifter';
 import EndreKontaktInformasjon from '../steg/GodkjenningSteg/endringAvAvtaleInnhold/endreKontaktInfo/EndreKontaktInformasjon';
 import EndreMaal from '../steg/GodkjenningSteg/endringAvAvtaleInnhold/EndreMaal/EndreMaal';
 import EndreOppfølgingOgTilrettelegging from '../steg/GodkjenningSteg/endringAvAvtaleInnhold/endreOppfølgingOgTilrettelegging/EndreOppfølgingOgTilrettelegging';
 import EndreStillingbeskrivelse from '../steg/GodkjenningSteg/endringAvAvtaleInnhold/endreStillingbeskrivelse/EndreStillingbeskrivelse';
-import './OppgaveLenker.css';
 import FortsettTiltak from '../steg/GodkjenningSteg/endringAvAvtaleInnhold/FortsettTiltak/FortsettTiltak';
-import EndreKidOgKontonummer from '@/AvtaleSide/steg/GodkjenningSteg/endringAvAvtaleInnhold/endre-kid-og-kontoummer';
-import { useMigreringSkrivebeskyttet } from '@/FeatureToggles';
-import EndreTilskuddsberegningForMentor from '@/AvtaleSide/steg/GodkjenningSteg/endringAvAvtaleInnhold/endreTilskuddsberegningForMentor/EndreTilskuddsberegningForMentor';
-import OppdaterInnsatsgruppe from '@/AvtaleSide/OppdaterInnsatsgruppe';
+import './OppgaveLenker.css';
 
 const OppgaveLenker: React.FunctionComponent = () => {
     const { avtale } = useContext(AvtaleContext);
@@ -70,7 +71,11 @@ const OppgaveLenker: React.FunctionComponent = () => {
                         <EndreOppfølgingOgTilrettelegging />
                         {skalViseTilskuddsberegning && <EndreTilskuddsberegning />}
                         {skalViseEndreKidOgKontonummer && <EndreKidOgKontonummer />}
-                        {avtale.tiltakstype === 'INKLUDERINGSTILSKUDD' && <EndreInkluderingsutgifter />}
+                        {avtale.tiltakstype === 'INKLUDERINGSTILSKUDD' && (
+                            <>
+                                <EndreInkluderingsutgifter /> <FjernInkluderingsutgifter />
+                            </>
+                        )}
                         {avtale.tiltakstype === 'MENTOR' && <EndreOmMentor />}
                         {erOppdatertMentorAvtale && <EndreTilskuddsberegningForMentor />}
                         {avtale.tiltakstype === 'VTAO' && <FortsettTiltak />}

@@ -1,6 +1,6 @@
 import VerticalSpacer from '@/komponenter/layout/VerticalSpacer';
 import { BodyShort, Link } from '@navikt/ds-react';
-import React, { FunctionComponent } from 'react';
+import { FunctionComponent } from 'react';
 
 const InkluderingstilskuddIngress: FunctionComponent = () => {
     return (
@@ -8,9 +8,9 @@ const InkluderingstilskuddIngress: FunctionComponent = () => {
             <BodyShort size="small">
                 Tilskuddet skal dekke tilleggskostnader som arbeidsgiveren har i forbindelse med tilrettelegging. Det
                 dekker dokumenterte utgifter opp til en{' '}
-                <Link href="https://www.nav.no/inkluderingstilskudd#hvor-mye" target="_blank">
+                <Link inlineText href="https://www.nav.no/inkluderingstilskudd#hvor-mye" target="_blank">
                     maksimal sats.
-                </Link>{' '}
+                </Link>
             </BodyShort>
             <VerticalSpacer rem={1} />
             <BodyShort size="small">

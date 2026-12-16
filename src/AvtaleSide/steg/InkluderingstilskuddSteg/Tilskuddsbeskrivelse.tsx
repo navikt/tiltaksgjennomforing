@@ -1,6 +1,6 @@
-import React, { FunctionComponent } from 'react';
 import VerticalSpacer from '@/komponenter/layout/VerticalSpacer';
 import { Accordion, BodyShort, Label } from '@navikt/ds-react';
+import { FunctionComponent } from 'react';
 
 type Props = {
     åpen: boolean;
@@ -9,13 +9,13 @@ type Props = {
 const Tilskuddsbeskrivelse: FunctionComponent<Props> = (props) => {
     return (
         <Accordion className="accordion">
-            <Accordion.Item defaultOpen>
+            <Accordion.Item defaultOpen={props.åpen}>
                 <Accordion.Header>
                     Beskrivelse av hva tilskuddet kan dekke tilleggsutgifter knyttet til
                 </Accordion.Header>
                 <Accordion.Content>
-                    <div style={{ borderLeft: '2px solid #2626265C' }}>
-                        <div style={{ marginLeft: '0.5rem' }}>
+                    <div>
+                        <div>
                             <Label>a. Vurdering av funksjonsevne / tilretteleggingsbehov</Label>
                             <BodyShort size="small">
                                 Nødvendig vurdering av personens funksjonsevne eller tilretteleggingsbehov på den

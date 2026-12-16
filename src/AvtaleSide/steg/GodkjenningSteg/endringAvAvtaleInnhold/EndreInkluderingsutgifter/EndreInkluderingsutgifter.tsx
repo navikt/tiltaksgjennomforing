@@ -1,17 +1,16 @@
 import { AvtaleContext } from '@/AvtaleProvider';
 import InkluderingstilskuddIngress from '@/AvtaleSide/steg/InkluderingstilskuddSteg/InkluderingstilskuddIngress';
+import { useUlagredeUtgifter } from '@/AvtaleSide/steg/InkluderingstilskuddSteg/inkluderingstilskuddsUtils';
 import Tilskuddsbeskrivelse from '@/AvtaleSide/steg/InkluderingstilskuddSteg/Tilskuddsbeskrivelse';
-import TilskuddsutgiftTabell from '@/AvtaleSide/steg/InkluderingstilskuddSteg/TilskuddsutgiftTabell';
+import TilskuddsutgiftSkjema from '@/AvtaleSide/steg/InkluderingstilskuddSteg/TilskuddsutgiftSkjema';
 import VerticalSpacer from '@/komponenter/layout/VerticalSpacer';
 import BekreftelseModal from '@/komponenter/modal/BekreftelseModal';
-import { endreInkluderingstilskudd } from '@/services/rest-service';
+import { leggeTilInkluderingstilskuddUtgift } from '@/services/rest-service';
 import { formaterPenger } from '@/utils';
+import { TasklistIcon } from '@navikt/aksel-icons';
 import { Ingress, Label, Link } from '@navikt/ds-react';
 import type { FunctionComponent } from 'react';
 import { useContext, useState } from 'react';
-import { TasklistIcon } from '@navikt/aksel-icons';
-import { useUlagredeUtgifter } from '@/AvtaleSide/steg/InkluderingstilskuddSteg/inkluderingstilskuddsUtils';
-import TilskuddsutgiftSkjema from '@/AvtaleSide/steg/InkluderingstilskuddSteg/TilskuddsutgiftSkjema';
 
 const EndreInkluderingsutgifter: FunctionComponent = () => {
     const [modalApen, setModalApen] = useState(false);
@@ -24,10 +23,15 @@ const EndreInkluderingsutgifter: FunctionComponent = () => {
     const { utgifter, total, leggTil, slett, tilbakestill } = useUlagredeUtgifter(
         avtale.gjeldendeInnhold.inkluderingstilskuddsutgift,
     );
+    const utgifterSomSkalLeggesTil = utgifter.filter(
+        (utgift) => !avtale.gjeldendeInnhold.inkluderingstilskuddsutgift.includes(utgift),
+    );
 
     const endreUtgifter = async () => {
-        await endreInkluderingstilskudd(avtale, utgifter);
-        await hentAvtale();
+        if (utgifterSomSkalLeggesTil.length > 0) {
+            await leggeTilInkluderingstilskuddUtgift(avtale, utgifterSomSkalLeggesTil);
+            await hentAvtale();
+        }
         setModalApen(false);
     };
 
@@ -71,16 +75,6 @@ const EndreInkluderingsutgifter: FunctionComponent = () => {
                             avtaleSluttDato={avtale.gjeldendeInnhold.sluttDato}
                         />
                     )}
-                    <VerticalSpacer rem={2} />
-
-                    <div>
-                        <TilskuddsutgiftTabell
-                            utgifter={utgifter}
-                            redigerbar={true}
-                            skalKunneSlette={false}
-                            slett={slett}
-                        />
-                    </div>
                     <VerticalSpacer rem={2} />
                     <div>
                         <Label>Totalt kostnadsoverslag:</Label>
