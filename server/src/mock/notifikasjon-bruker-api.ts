@@ -10,7 +10,7 @@ export function notifikasjonsRespons() {
                     {
                         __typename: 'Beskjed',
                         brukerKlikk: {
-                            id: '16120101181-69b474d1-0274-4928-aa76-87128f1fa462',
+                            id: '16120101181-69b474d1-0274-4928-aa76-87128f1fa462', // fnr-guard-ignore: fnr-UUID-id i mockdata, tilhører testbruker
                             klikketPaa: false,
                             __typename: 'BrukerKlikk',
                         },
@@ -33,7 +33,7 @@ export function notifikasjonsRespons() {
                     {
                         __typename: 'Oppgave',
                         brukerKlikk: {
-                            id: '16120101181-c85c94b6-ba0f-4879-8984-021e2bdc2c33',
+                            id: '16120101181-c85c94b6-ba0f-4879-8984-021e2bdc2c33', // fnr-guard-ignore: fnr-UUID-id i mockdata, tilhører testbruker
                             klikketPaa: false,
                             __typename: 'BrukerKlikk',
                         },
