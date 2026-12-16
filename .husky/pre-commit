@@ -1,1 +1,2 @@
+FNR_GUARD_HOOK=1 pnpm exec fnr-guard scan --staged
 pnpm exec lint-staged
