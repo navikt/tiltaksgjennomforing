@@ -78,7 +78,7 @@ const TilskuddsutgiftTabell: FunctionComponent<Props> = (props) => {
                             <Table.DataCell align="center">
                                 {utgift.type && inkluderingstilskuddtypeTekst[utgift.type]}
                                 {!utgift.type && rolle === 'VEILEDER' && <Tag variant="warning">Ikke satt</Tag>}
-                                {!utgift.type && rolle !== 'VEILEDER' && 'Settes av veileder'}
+                                {!utgift.type && rolle !== 'VEILEDER' && <Tag variant="info">Settes av veileder</Tag>}
                             </Table.DataCell>
                             {kanRedigieres && (
                                 <Table.DataCell align="center">
