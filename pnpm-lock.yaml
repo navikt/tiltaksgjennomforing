@@ -246,6 +246,9 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      '@navikt/fnr-guard':
+        specifier: 1.1.0
+        version: 1.1.0
       '@storybook/addon-essentials':
         specifier: 8.6.18
         version: 8.6.18(@types/react@19.3.0)(storybook@8.6.18(prettier@3.9.10)(supports-color@7.2.0))
@@ -829,6 +832,11 @@ packages:
 
   '@navikt/ds-tokens@8.19.2':
     resolution: {integrity: sha512-biANGtITI5PeOFKIuSmwELLajSQBe9hys0D/Mhk+l/J/ARoxolNFVXsg4woRRNP6aRvxGGzHQB45nyDBdgunEA==, tarball: https://npm.pkg.github.com/download/@navikt/ds-tokens/8.19.2/057a50d0df4a94efe3bb213e5306691b78b2d6f8}
+
+  '@navikt/fnr-guard@1.1.0':
+    resolution: {integrity: sha512-1BCFaCLnR8ouzOu2abwMAfnK5hhCRnQ52Ow9d7/YHOuD8mJQkEbj/oyroaAM38Gpwb7gX469abEM4b3gYOJO6w==, tarball: https://npm.pkg.github.com/download/@navikt/fnr-guard/1.1.0/84bd807d4916d9564214fede4318a93e5931f835}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@navikt/nav-dekoratoren-moduler@4.6.0':
     resolution: {integrity: sha512-1Yrbbmap/zuC5zGic6/+pOp6hbveoApTyMPQEBHB3a4Ac9mMdKqnLJyDtcYJCVhpMByD4KaRm5NgBaLpy17JmA==, tarball: https://npm.pkg.github.com/download/@navikt/nav-dekoratoren-moduler/4.6.0/6c8cbd3d81091b0eb1e35818598aa81b0fc16295}
@@ -3496,6 +3504,8 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@navikt/ds-tokens@8.19.2': {}
+
+  '@navikt/fnr-guard@1.1.0': {}
 
   '@navikt/nav-dekoratoren-moduler@4.6.0(html-react-parser@6.1.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
     dependencies:

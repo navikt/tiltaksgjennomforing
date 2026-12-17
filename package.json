@@ -57,6 +57,7 @@
         "zod": "4.6.7"
     },
     "devDependencies": {
+        "@navikt/fnr-guard": "1.1.0",
         "@storybook/addon-essentials": "8.6.18",
         "@storybook/blocks": "8.6.18",
         "@storybook/react": "8.6.18",
