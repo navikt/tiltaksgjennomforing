@@ -6,6 +6,8 @@ import EksternLenke from '@/komponenter/navigation/EksternLenke';
 
 const cls = BEMHelper('advarsel-banner-testversjon');
 
+const TESTBRUKER_FNR = '23090170716'; // fnr-guard-ignore: syntetisk testbruker for labs
+
 const AdvarselBannerTestversjon = () => {
     return (
         <>
@@ -31,10 +33,10 @@ const AdvarselBannerTestversjon = () => {
                             .
                         </p>
                         <p>
-                            For å teste flyten, kan du opprette avtaler på fnr: <b>23090170716</b> (fiktivt) og
+                            For å teste flyten, kan du opprette avtaler på fnr: <b>{TESTBRUKER_FNR}</b> (fiktivt) og
                             bedriftnr: <b>999999999</b>.
                             <br />
-                            Skal du opprette mentor-avtale kan du bruke fnr: <b>23090170716</b> som mentor og fnr:{' '}
+                            Skal du opprette mentor-avtale kan du bruke fnr: <b>{TESTBRUKER_FNR}</b> som mentor og fnr:{' '}
                             <b>00000000000</b> som deltaker.
                         </p>
                         <p>

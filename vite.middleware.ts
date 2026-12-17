@@ -53,7 +53,7 @@ export default () => ({
         });
 
         middlewares.use('/tiltaksgjennomforing/fakelogin/tokenx', async (req, res) => {
-            const subject = req.headers['fnr'] || '23090170716';
+            const subject = req.headers['fnr'] || '23090170716'; // fnr-guard-ignore: syntetisk testbruker for labs
             const url = `https://tiltak-fakelogin.ekstern.dev.nav.no/token?iss=tokenx&aud=fake-tokenx&pid=${subject}&acr=Level4`;
             const response = await axios.get(url);
             res.setHeader('set-cookie', `fake-tokenx-idtoken=${response.data};path=/`);

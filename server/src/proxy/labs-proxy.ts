@@ -27,7 +27,7 @@ export const setup = (app: Express) => {
 
     app.get('/tiltaksgjennomforing/fakelogin/tokenx', async (req, res) => {
         try {
-            const subject = req.headers['fnr'] || '23090170716';
+            const subject = req.headers['fnr'] || '23090170716'; // fnr-guard-ignore: syntetisk testbruker for labs
             const url = `https://tiltak-fakelogin.ekstern.dev.nav.no/token?iss=tokenx&aud=fake-tokenx&pid=${subject}&acr=Level4`;
             const response = await fetch(url);
             const data = await response.text();

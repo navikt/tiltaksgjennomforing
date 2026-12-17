@@ -73,6 +73,9 @@ const genererFnrdatostringFraFnr = (fnr: string): VellykketGenerertIsoDatoString
     try {
         const dag = parseInt(fnr.substring(0, 2), 10);
         const mnd = parseInt(fnr.substring(2, 4), 10);
+        // Syntetiske numre har måned + 80 (Skatteetaten og Tenor) eller + 40 (Nav og Dolly).
+        // Ekte numre har måned 1–12, så de blir ikke endret.
+        const fodselsmnd = mnd > 80 ? mnd - 80 : mnd > 40 ? mnd - 40 : mnd;
         const aar = parseInt(fnr.substring(4, 6), 10);
         const kontrollsiffer = parseInt(fnr.substring(6, 9), 10);
         const gyldigAarhundre = hentAarhundreTilFnrFraAarOgKsiffer(kontrollsiffer, aar);
@@ -80,7 +83,7 @@ const genererFnrdatostringFraFnr = (fnr: string): VellykketGenerertIsoDatoString
         if (gyldigAarhundre.gyldig) {
             const isoDatoStringFraFnr = lagDatoString([
                 gyldigAarhundre.aarhundre * 100 + aar,
-                mnd,
+                fodselsmnd,
                 isDNumber(dag) ? dag - 40 : dag,
             ]);
             return { isoDatostring: isoDatoStringFraFnr, vellykketgenerering: true };
