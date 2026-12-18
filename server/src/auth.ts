@@ -28,3 +28,8 @@ export const requestOboToken = async (audience: string, req: IncomingMessage) =>
 
     return obo.token;
 };
+
+// Feil fra tokenvalidering har tokenets claims, blant annet fødselsnummer, i feilobjektet.
+// Logg derfor bare feiltypen og meldingen, aldri hele feilen.
+export const beskrivTokenfeil = (e: unknown): string =>
+    e instanceof Error ? `${e.name}: ${e.message}` : 'ukjent feil';
