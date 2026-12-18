@@ -2,7 +2,7 @@ import { createProxyMiddleware } from 'http-proxy-middleware';
 import { Express } from 'express';
 
 import { MODIACONTEXTHOLDER_API_SCOPE } from '../config';
-import { requestOboToken } from '../auth';
+import { beskrivTokenfeil, requestOboToken } from '../auth';
 
 export function setup(app: Express) {
     app.use(
@@ -13,7 +13,7 @@ export function setup(app: Express) {
                 req.headers.authorization = `Bearer ${accessToken}`;
                 next();
             } catch (e) {
-                console.error(e);
+                console.error('Klarte ikke å hente token til modiacontextholder:', beskrivTokenfeil(e));
                 res.sendStatus(500);
             }
         },

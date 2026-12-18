@@ -2,7 +2,7 @@ import { Express } from 'express';
 import { createProxyMiddleware } from 'http-proxy-middleware';
 
 import { API_AUDIENCE, API_SCOPE, STILLINGSTITLER_URL, API_URL } from '../config';
-import { requestOboToken } from '../auth';
+import { beskrivTokenfeil, requestOboToken } from '../auth';
 
 export function tokenxSetup(app: Express) {
     console.log('api-proxy setup for tokenx');
@@ -53,7 +53,7 @@ export function setup(app: Express, audience: string) {
                 req.headers.authorization = `Bearer ${accessToken}`;
                 next();
             } catch (e) {
-                console.error(e);
+                console.error('Klarte ikke å hente token til API-et:', beskrivTokenfeil(e));
                 res.sendStatus(500);
             }
         },
