@@ -9,7 +9,7 @@ Starte via pnpm med REST-API (krever at https://github.com/navikt/tiltaksgjennom
 
 ```bash
 corepack enable pnpm
-pnpm config --global set minimumReleaseAge 4320
+pnpm config --global set minimumReleaseAge 10080
 ```
 
 ~ https://aksel.nav.no/god-praksis/artikler/golden-path-frontend
