@@ -4,7 +4,8 @@ import helmet from 'helmet';
 import path from 'path';
 import { buildCspHeader } from '@navikt/nav-dekoratoren-moduler/ssr';
 
-import { ENV, PORT, ENABLE_EXTERNAL_MENU, ENABLE_INTERNAL_MENU } from './config';
+import { PORT, ENABLE_EXTERNAL_MENU, ENABLE_INTERNAL_MENU } from './config';
+import { decoratorEnvProps } from './dekorator/decorator-env';
 import * as appMedModiaDekoratoren from './dekorator/appMedModiaDekoratoren';
 import * as appMedNavDekoratoren from './dekorator/appMedNavDekoratoren';
 import { initializePath, BASEPATH, STATIC_PATHS } from './paths/setupPath';
@@ -27,7 +28,7 @@ const eksternCspMiddleware = (): Handler => {
                         'https://reops-event-proxy.ekstern.dev.nav.no',
                     ],
                 },
-                { env: ENV },
+                decoratorEnvProps(),
             );
         }
         res.setHeader('Content-Security-Policy', csp);
