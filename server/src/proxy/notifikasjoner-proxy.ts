@@ -2,7 +2,7 @@ import { Express, NextFunction } from 'express';
 import { createProxyMiddleware } from 'http-proxy-middleware';
 
 import { NOTIFIKASJON_AUDIENCE, NOTIFIKASJON_URL } from '../config';
-import { requestOboToken } from '../auth';
+import { beskrivTokenfeil, requestOboToken } from '../auth';
 
 export const setup = (app: Express): void => {
     app.use('/tiltaksgjennomforing/notifikasjon-bruker-api', (req, res, next: NextFunction) => {
@@ -21,7 +21,7 @@ export const setup = (app: Express): void => {
                 req.headers.authorization = `Bearer ${accessToken}`;
                 next();
             } catch (e) {
-                console.error(e);
+                console.error('Klarte ikke å hente token til notifikasjoner:', beskrivTokenfeil(e));
                 res.sendStatus(500);
             }
         },
