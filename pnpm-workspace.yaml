@@ -2,6 +2,7 @@ allowBuilds:
   esbuild: true
 engineStrict: true
 lockfileIncludeTarballUrl: true
+minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - '@navikt/nav-dekoratoren-moduler@4.6.0'
 # Storybook deklarerer react/react-dom som valgfrie peers. Uten dette løser pnpm

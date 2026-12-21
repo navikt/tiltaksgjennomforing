@@ -1,5 +1,6 @@
 allowBuilds:
   esbuild: true
 lockfileIncludeTarballUrl: true
+minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - '@navikt/nav-dekoratoren-moduler@4.6.0'
