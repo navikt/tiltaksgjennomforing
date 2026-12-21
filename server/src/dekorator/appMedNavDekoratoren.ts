@@ -21,5 +21,6 @@ export async function getNavdekoratoren(indexFilepath: string, req: Request, res
         res.send(html);
     } catch (error) {
         console.log('Feil ved henting av dekorator: ', error);
+        res.sendFile(indexFilepath);
     }
 }
